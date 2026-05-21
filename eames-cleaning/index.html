@@ -23,7 +23,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #111; }
   width: 100vw; height: 100vh; overflow: hidden;
   display: flex; align-items: flex-start; justify-content: center;
 }
-#proto-scaler  { width: 1501px; transform-origin: top left; }
+#proto-scaler  { width: 1501px; transform-origin: top center; }
 #proto-scroll  {
   overflow-y: scroll; overflow-x: hidden;
   scrollbar-width: none; -ms-overflow-style: none;
@@ -68,7 +68,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #111; }
 
 /* ─── Back to Portfolio Button ───────────────── */
 .back-to-portfolio {
-  position: fixed; bottom: 28px; left: 28px; z-index: 9998;
+  position: fixed; bottom: 28px; left: 28px; z-index: 10000;
   display: inline-flex; align-items: center; gap: 7px;
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 11px; font-weight: 400;
@@ -136,7 +136,7 @@ const fade       = document.getElementById('fade');
 
 // ── Scale prototype to viewport ───────────────────────────────────────────
 function reScale() {
-  var scale = window.innerWidth / 1501;
+  var scale = Math.min(window.innerWidth / 1501, window.innerHeight / 1101);
   scaler.style.transform = 'scale(' + scale + ')';
   scroll.style.height    = (window.innerHeight / scale) + 'px';
 }
