@@ -446,8 +446,12 @@ button { font-family: var(--font); cursor: pointer; border: none; background: no
 }
 @media (max-width: 600px) {
   .chair-grid { grid-template-columns: 1fr; }
-  .grid-wrap, .hdr-inner, .detail-header-bar, .detail-columns { padding-left: 20px; padding-right: 20px; }
+  .grid-wrap, .detail-header-bar, .detail-columns { padding-left: 20px; padding-right: 20px; }
   .about-chairs { grid-template-columns: 1fr; }
+  :root { --hdr: 88px; }
+  .hdr-inner { flex-wrap: wrap; align-content: flex-start; padding: 10px 20px 8px; gap: 6px 12px; }
+  #hdr-home-text { flex: 1; }
+  .mat-filters { width: 100%; margin-left: 0; order: 99; flex-wrap: wrap; }
 }
 </style>
 </head>
