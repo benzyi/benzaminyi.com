@@ -1609,8 +1609,7 @@
     window.scrollTo(0, 0);
 
     /* ── Project data ─────────────────────────────────── */
-    const BASE = 'https://images.squarespace-cdn.com/content/v1/57f7eaad2994cab2a8df591c/';
-    const FMT  = '?format=1500w';
+    const IMG  = 'https://benzyi.github.io/portfolio-images/images/';  // self-hosted on GitHub (migrated from Squarespace)
 
     const projects = [
 
@@ -1618,8 +1617,8 @@
       {
         cat: 'data-viz', featured: true, favorite: true,
         imgs: [
-          BASE + '1521603990507-CE3LH8D9B33T8S7PE9X8/lariots.gif' + FMT,
-          BASE + '1521603966262-YJ89BPYZU22891A1IB0B/Main+Original-01.png' + FMT,
+          IMG + 'work/lariots.gif',
+          IMG + 'work/Main-Original-01.png',
         ],
         title: 'The 1992 Los Angeles Riots',
         sub: 'Immersive Prototype',
@@ -1635,8 +1634,8 @@
       {
         cat: 'data-viz', favorite: true,
         imgs: [
-          BASE + '1521605289761-PEZJOZ1KP6TPX3RBDUBQ/eames1.gif' + FMT,
-          BASE + '1521605339102-ULID0JHRUIVM596124LK/Home+v1-04.png' + FMT,
+          IMG + 'work/eames1.gif',
+          IMG + 'work/Home-v1-04.png',
         ],
         title: 'The Maintenance and Cleaning of Eames Chairs',
         sub: 'Immersive Prototype',
@@ -1652,7 +1651,7 @@
       },
       {
         cat: 'data-viz', favorite: true,
-        imgs: [BASE + '1529437738075-F7AI0EH5J999IOXX1ATB/trueTuna.png' + FMT],
+        imgs: [IMG + 'work/trueTuna.png'],
         title: 'True Tuna',
         sub: 'Static Data Visualization',
         client: 'Parsons School of Design (Academic)',
@@ -1664,8 +1663,8 @@
       {
         cat: 'data-viz',
         imgs: [
-          BASE + '1521604759170-8UP82GC8UXA6TE2OQVE4/preview.png' + FMT,
-          BASE + '1521604893551-OH6S8SMYJDW6V6HB2WQT/SQLcrop.png' + FMT,
+          IMG + 'work/preview.png',
+          IMG + 'work/SQLcrop.png',
         ],
         title: 'Controls & Convertibles',
         sub: 'Data Collection and Visualization',
@@ -1677,7 +1676,7 @@
       },
       {
         cat: 'data-viz',
-        imgs: [BASE + '1564876488787-KXEKSDTGOCGXSC0MQOE1/1.png' + FMT],
+        imgs: [IMG + 'work/1.png'],
         title: 'Quarterly Report Viz',
         sub: 'Static Data Visualization',
         client: 'Corporate Client (confidential)',
@@ -1688,7 +1687,7 @@
       },
       {
         cat: 'data-viz',
-        imgs: [BASE + '1564876490300-257Q2PPEF5MZ2B5ER0RV/2.png' + FMT],
+        imgs: [IMG + 'work/2.png'],
         title: 'The One-Pager Infographic',
         sub: 'Static Data Visualization',
         client: 'Corporate Client (confidential)',
@@ -1699,7 +1698,7 @@
       },
       {
         cat: 'data-viz',
-        imgs: [BASE + '1564876489505-OKMOWITDH2SGF6RWRZUK/3.png' + FMT],
+        imgs: [IMG + 'work/3.png'],
         title: 'Data Visualizations Filtering Data',
         sub: 'Data Visualization Dashboard',
         client: 'Corporate Client (confidential)',
@@ -1710,7 +1709,7 @@
       },
       {
         cat: 'data-viz',
-        imgs: [BASE + '1564876489896-VBTO9P2G9C1FGESILERP/4.png' + FMT],
+        imgs: [IMG + 'work/4.png'],
         title: 'Data Manipulation Tool',
         sub: 'Data Visualization Tool',
         client: 'Corporate Client (confidential)',
@@ -1723,7 +1722,7 @@
       // ── Infographics ──
       {
         cat: 'infographics', featured: true, favorite: true,
-        imgs: [BASE + '1476219901032-X0IB0DJQMVOOSRG5LTKR/Infographics-01.png' + FMT],
+        imgs: [IMG + 'work/Infographics-01.png'],
         title: 'Cleveland Model',
         sub: 'Research Infographic',
         client: 'The Democracy Collaborative',
@@ -1734,7 +1733,7 @@
       },
       {
         cat: 'infographics', favorite: true,
-        imgs: [BASE + '1476331667352-4Y6X2NO7G6605VG5IWWP/Infographics-05.png' + FMT],
+        imgs: [IMG + 'work/Infographics-05.png'],
         title: 'Union Co-op Model',
         sub: 'Research Infographic',
         client: 'The Democracy Collaborative',
@@ -1756,7 +1755,7 @@
       },
       {
         cat: 'infographics',
-        imgs: [BASE + '1476330638833-8KQMQ4AU4RS4EBEG2V2J/Final+v2-01.png' + FMT],
+        imgs: [IMG + 'work/Final-v2-01.png'],
         title: 'The Normalized State of America',
         sub: 'Graphic Design',
         client: 'Advocacy Advisors',
@@ -1767,7 +1766,7 @@
       },
       {
         cat: 'infographics',
-        imgs: [BASE + '1476331742024-EIT2F5AUI70MTPO21AJ7/Infographics-02.png' + FMT],
+        imgs: [IMG + 'work/Infographics-02.png'],
         title: 'Balance Sheet',
         sub: 'Research Infographic',
         client: 'The Democracy Collaborative',
@@ -1778,7 +1777,7 @@
       },
       {
         cat: 'infographics',
-        imgs: [BASE + '1476219901041-DP32UDD9WQKKLM0J9OHZ/Infographics-03.png' + FMT],
+        imgs: [IMG + 'work/Infographics-03.png'],
         title: 'Differences in Findings',
         sub: 'Research Infographic',
         client: 'Createquity',
@@ -1789,7 +1788,7 @@
       },
       {
         cat: 'infographics',
-        imgs: [BASE + '1476331423431-BTQI1ABUNK59CVTJF8YF/Infographics-04.png' + FMT],
+        imgs: [IMG + 'work/Infographics-04.png'],
         title: 'New Economy Coverage by WSJ',
         sub: 'Op-Ed Graphic Design',
         client: 'Huffington Post',
@@ -1800,7 +1799,7 @@
       },
       {
         cat: 'infographics',
-        imgs: [BASE + '1476219902755-5GH9JCGXF29QR1Z29O5G/Infographics-06.png' + FMT],
+        imgs: [IMG + 'work/Infographics-06.png'],
         title: 'Income Inequality in 2014',
         sub: 'Research Infographic',
         client: 'The Democracy Collaborative',
@@ -1811,7 +1810,7 @@
       },
       {
         cat: 'infographics',
-        imgs: [BASE + '1476221743512-R8ZDJ91HHAEYL8G7HWWD/output_nOqRas.gif' + FMT],
+        imgs: [IMG + 'work/output_nOqRas.gif'],
         title: 'Trend Charts for LA Times Op-Ed',
         sub: 'Op-Ed Graphic Design',
         client: 'The Democracy Collaborative',
@@ -1824,7 +1823,7 @@
       // ── Promo ──
       {
         cat: 'promo',
-        imgs: [BASE + '1476280798541-9YAN2TWUDFNV872IBSZ1/Promo-03.png' + FMT],
+        imgs: [IMG + 'work/Promo-03.png'],
         title: 'The Next American Revolution',
         sub: 'Promotional Design',
         client: 'The Democracy Collaborative',
@@ -1835,7 +1834,7 @@
       },
       {
         cat: 'promo',
-        imgs: [BASE + '1476280798361-FVKXH4IEBQAQCOTNX12N/Promo-04.png' + FMT],
+        imgs: [IMG + 'work/Promo-04.png'],
         title: 'Le Ballon Rouge',
         sub: 'Promotional Design',
         client: 'Parsons School of Design (Academic)',
@@ -1846,7 +1845,7 @@
       },
       {
         cat: 'promo',
-        imgs: [BASE + '1476281025917-CSVM8VHIHNWHG9G8TOLI/WTMWD+Ad+for+the+Progressive-01.png' + FMT],
+        imgs: [IMG + 'work/WTMWD-Ad-for-the-Progressive-01.png'],
         title: 'The Progressive Magazine',
         sub: 'Print Advertisement',
         client: 'The Progressive',
@@ -1857,7 +1856,7 @@
       },
       {
         cat: 'promo',
-        imgs: [BASE + '1476281029445-UBQGJ6F6FFOMIZAXAWSG/edn.png' + FMT],
+        imgs: [IMG + 'work/edn.png'],
         title: 'Earth Day Network',
         sub: 'Concert Promo Poster',
         client: 'Earth Day Network',
@@ -1870,7 +1869,7 @@
       // ── Logos ──
       {
         cat: 'logos', featured: true,
-        imgs: [BASE + '1532388410452-AE6N14KWJBJQ36FG4EZV/Texas+Logo+Full-01.png' + FMT],
+        imgs: [IMG + 'work/Texas-Logo-Full-01.png'],
         title: 'Texas Logo',
         sub: 'Logo Design / Brand System',
         client: 'Association of Arts Administration Educators',
@@ -1881,7 +1880,7 @@
       },
       {
         cat: 'logos',
-        imgs: [BASE + '1532391489418-HHIPALIRW5LV9VJMJ05Y/IPS+Tech+Expo+Logo+Portfolio-02.png' + FMT],
+        imgs: [IMG + 'work/IPS-Tech-Expo-Logo-Portfolio-02.png'],
         title: 'IPS Tech Expo',
         sub: 'Logo Design / Brand System',
         client: 'Confidential',
@@ -1892,7 +1891,7 @@
       },
       {
         cat: 'logos',
-        imgs: [BASE + '1532388615321-F2GLIZSI7APQOQUA4IBA/AAAE+2017+Program+Logo+Portfolio-10.png' + FMT],
+        imgs: [IMG + 'work/AAAE-2017-Program-Logo-Portfolio-10.png'],
         title: 'AAAE Conference 2017',
         sub: 'Logo Design / Brand System',
         client: 'Association of Arts Administration Educators',
@@ -1903,7 +1902,7 @@
       },
       {
         cat: 'logos',
-        imgs: [BASE + '1532388488626-0QALD7ZPYHBFLZOQB09D/Final+Logo+Portfolio-01.png' + FMT],
+        imgs: [IMG + 'work/Final-Logo-Portfolio-01.png'],
         title: 'AAAE Conference 2016',
         sub: 'Logo Design / Brand System',
         client: 'Association of Arts Administration Educators',
@@ -1914,7 +1913,7 @@
       },
       {
         cat: 'logos',
-        imgs: [BASE + '1476219959644-409ZQ47OXPU4EEAM2FAT/Logos-02.png' + FMT],
+        imgs: [IMG + 'work/Logos-02.png'],
         title: 'Polar Penguin',
         sub: 'Logo Design',
         client: 'Polar Penguin LLC',
