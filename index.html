@@ -1451,6 +1451,7 @@
     <div class="category-tabs" role="tablist" aria-label="Work categories">
       <button class="tab-btn active" data-cat="all"   role="tab" aria-selected="true">Personal Favorites</button>
       <button class="tab-btn" data-cat="data-viz"     role="tab" aria-selected="false">Data Visualizations</button>
+      <button class="tab-btn" data-cat="apps"         role="tab" aria-selected="false">Apps</button>
       <button class="tab-btn" data-cat="infographics" role="tab" aria-selected="false">Infographics</button>
       <button class="tab-btn" data-cat="promo"        role="tab" aria-selected="false">Promos</button>
       <button class="tab-btn" data-cat="logos"        role="tab" aria-selected="false">Logos</button>
@@ -1464,6 +1465,8 @@
       <button class="bottom-cat-btn active" data-cat="all">Personal Favorites</button>
       <span class="bottom-cat-sep">·</span>
       <button class="bottom-cat-btn" data-cat="data-viz">Data Visualizations</button>
+      <span class="bottom-cat-sep">·</span>
+      <button class="bottom-cat-btn" data-cat="apps">Apps</button>
       <span class="bottom-cat-sep">·</span>
       <button class="bottom-cat-btn" data-cat="infographics">Infographics</button>
       <span class="bottom-cat-sep">·</span>
@@ -1634,6 +1637,24 @@
       {
         cat: 'data-viz', favorite: true,
         imgs: [
+          'images/portfolioImages/consumer-spending-treemap.png',
+          'images/portfolioImages/consumer-spending-line.png',
+          'images/portfolioImages/consumer-spending-heatmap.png',
+        ],
+        title: 'Consumer Spending',
+        sub: 'Interactive Dashboard',
+        client: 'Personal Project',
+        year: '2026',
+        desc: 'A sample of the type of work I did at Nike most recently, with the ability to switch between different visualization types to better understand the data from different angles. Start with four spending categories, then click into industries and brands. All data and brand names are made up.',
+        process: '',
+        tools: ['Figma', 'HTML/CSS', 'JavaScript', 'Claude'],
+        links: [
+          { label: 'Prototype', url: 'consumer-spending/index.html' },
+        ],
+      },
+      {
+        cat: 'data-viz', favorite: true,
+        imgs: [
           IMG + 'work/eames1.gif',
           IMG + 'work/Home-v1-04.png',
         ],
@@ -1648,6 +1669,20 @@
           { label: 'Prototype',  url: 'eames-cleaning/index.html' },
           { label: 'MVP Build',  url: 'eames-cleaning-interactive/index.html' },
         ],
+      },
+      {
+        cat: 'data-viz',
+        imgs: [
+          'images/portfolioImages/study-card.png',
+          'images/portfolioImages/study-card-print.png',
+        ],
+        title: 'Step 1 Study Card',
+        sub: 'Printable Habit Tracker',
+        client: 'Personal Project',
+        year: '2026',
+        desc: 'I made this for myself and my wife, who is in medical school. I built it to help her keep track of and build her study habits, along with general good habits that will help her on her journey to taking the Step 1 exam and beyond. Each dot is one 25-minute study session, with rewards at 4, 8, 12, and 16 dots, so a filled-in week also shows how the studying went at a glance. There is a color version and a black-and-white one that uses less ink.',
+        process: '',
+        tools: ['Figma'],
       },
       {
         cat: 'data-viz', favorite: true,
@@ -1719,6 +1754,23 @@
         tools: ['Adobe Illustrator', 'd3.js', 'Angular.js'],
       },
 
+      // ── Apps ──
+      {
+        cat: 'apps',
+        imgs: [
+          'images/portfolioImages/do-i-has-cards.png',
+          'images/portfolioImages/do-i-has-table.png',
+          'images/portfolioImages/do-i-has-new-item.png',
+        ],
+        title: 'Do I Has?',
+        sub: 'Home Inventory App Prototype',
+        client: 'Personal Project',
+        year: '2026',
+        desc: 'A home inventory app that came out of my frustration with clutter and how hard it is to get rid of things. Each item gets a photo, a condition, an estimated value, and a location, and is marked to sell, give away, or keep. You can look at everything as cards or a sortable table, or pin items onto a photo of the space they live in. It can also use AI to estimate what something is worth and to sort a typed location into the right room. The look is a price tag pinned to a garage board. I prototyped the interface first to get the experience right before building a backend.',
+        process: '',
+        tools: ['React', 'Claude'],
+      },
+
       // ── Infographics ──
       {
         cat: 'infographics', featured: true, favorite: true,
@@ -1732,7 +1784,7 @@
         tools: ['Adobe Illustrator'],
       },
       {
-        cat: 'infographics', favorite: true,
+        cat: 'infographics',
         imgs: [IMG + 'work/Infographics-05.png'],
         title: 'Union Co-op Model',
         sub: 'Research Infographic',
@@ -1928,6 +1980,7 @@
     /* ── Category labels ──────────────────────────────── */
     const catLabel = {
       'data-viz':     'Data Visualizations',
+      'apps':         'Apps',
       'infographics': 'Infographics',
       'promo':        'Promos',
       'logos':        'Logos',
