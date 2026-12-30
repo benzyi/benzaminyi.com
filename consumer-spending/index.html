@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consumer Spending</title>
+<meta name="claude:search" content="An interactive consumer spending dashboard. Explore made-up sample data as a treemap, line chart or heatmap, and click from spending categories to industries to brands. Compare by month, year or five years. Warm cream design with serif headings and coral-to-blue color steps. Also: data visualization prototype, drill-down dashboard, market map.">
+<meta name="description" content="An interactive dashboard for exploring consumer spending by category, industry and brand as a treemap, line chart or heatmap.">
+<!-- All figures are generated and all brand names are invented. See DATA below. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#F4EFE4; --panel:#FBF8F1; --sidebar:#EDE6D5; --deep:#E0D8C6;
+  --ink:#161412; --ink-2:#5A524A; --zero:#8C847A;
+  --gold:#B8892E; --gold-text:#855F1A;
+  --down-3:#C2452F; --down-2:#F0907C; --down-1:#F8CFC1; --flat:#E6DDCB;
+  --up-1:#C9E4F0; --up-2:#6FBCE0; --up-3:#1B6FA3;
+  --up-text:#1B6FA3; --down-text:#A83A26;
+  --tip:#161412; --tip-raised:#322C26; --tip-ink:#FBF8F1; --tip-muted:#C9BFAE; --tip-gold:#E0B45C;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{color-scheme:light;background:var(--page);color:var(--ink);font:300 14px/20px var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+svg{display:block}
+
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);height:100vh;height:100dvh;min-height:640px}
+
+/* Sidebar: global controls */
+.side{background:var(--sidebar);padding:32px 20px;display:flex;flex-direction:column;gap:30px}
+.brand{padding-left:14px}
+.brand svg{width:33px;height:30px;margin-bottom:12px}
+.brand h1{font:700 20px/26px var(--serif);letter-spacing:-.01em;white-space:nowrap}
+.eyebrow{font-weight:500;font-size:10.5px;line-height:16px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-text);padding-left:14px;margin-bottom:8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:12px;height:42px;padding:0 14px;border-radius:10px;color:var(--ink-2);transition:background .2s}
+.nav button:hover{background:rgba(251,248,241,.5)}
+.nav button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:600}
+.nav button[aria-pressed=true] svg{color:var(--gold)}
+.circles{display:flex;gap:10px;padding:4px 0 0 14px}
+.circles button{width:44px;height:44px;border-radius:50%;background:var(--deep);color:var(--ink-2);text-align:center;transition:background .2s}
+.circles button:hover{background:#D6CCB6}
+.circles button[aria-pressed=true]{background:var(--gold);color:var(--ink);font-weight:600}
+
+/* Main */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.head{flex:none;min-height:124px;padding:22px 32px 16px}
+.crumbs{list-style:none;display:flex;flex-wrap:wrap;gap:8px 24px;max-width:1700px}
+.crumbs li{display:flex;gap:24px}
+.crumbs li+li::before{content:'>';color:var(--ink-2)}
+.crumb{display:block;border-radius:6px}
+.crumb b{display:block;font-weight:500;color:var(--gold-text)}
+.crumb[aria-current] b{font-weight:700;color:var(--ink-2)}
+.crumb>span{display:block;font-weight:300;font-size:34px;line-height:42px;letter-spacing:-.02em;margin-top:5px}
+.crumb i{display:block;font-size:13px;line-height:18px;margin-top:-4px}
+button.crumb:hover b{text-decoration:underline;text-underline-offset:4px}
+.up{color:var(--up-text)} .down{color:var(--down-text)} .none{color:var(--ink-2)}
+
+.panel{flex:1;min-height:0;background:var(--panel);padding:20px 32px 20px;display:flex;flex-direction:column}
+.panel>*{width:100%;max-width:1700px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;position:relative;z-index:5}
+.level{font:700 20px/36px var(--serif);letter-spacing:-.01em;margin:0 12px 0 0;white-space:nowrap}
+.back+.level{margin-left:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 16px;border-radius:18px;background:var(--sidebar);transition:background .2s;white-space:nowrap}
+.pill:hover{background:var(--deep)}
+.pill strong{font-weight:500}
+.pill em{font-style:normal;color:var(--ink-2)}
+.back{gap:8px;padding:0 18px 0 14px;font-weight:500}
+.back svg{color:var(--gold)}
+.switch{gap:10px;padding:0 16px 0 14px;font-weight:500}
+.switch::before{content:'';width:30px;height:18px;border-radius:9px;background:radial-gradient(circle 7px at 9px 9px,var(--panel) 96%,transparent) var(--zero);transition:background-color .2s}
+.switch[aria-checked=true]::before{background:radial-gradient(circle 7px at 21px 9px,var(--panel) 96%,transparent) var(--gold)}
+.drop{position:relative}
+.menu{position:absolute;top:40px;left:0;width:184px;padding:6px;border-radius:16px;background:var(--sidebar);box-shadow:0 8px 32px rgba(22,20,18,.14);display:flex;flex-direction:column;gap:2px}
+.menu[hidden]{display:none}
+.menu button{height:34px;padding:0 12px;border-radius:10px;color:var(--ink-2)}
+.menu button:hover,.menu button:focus-visible{background:var(--deep)}
+.menu button[aria-selected=true]{background:var(--panel);color:var(--ink);font-weight:600}
+
+.stage{flex:1;min-height:0;position:relative}
+.foot{flex:none;height:48px;padding-top:22px;display:flex;align-items:center;justify-content:center;gap:10px}
+.foot i{font-size:13px;line-height:18px;color:var(--ink-2)}
+.foot.note{justify-content:flex-start}
+.scale{display:flex;gap:2px;flex:0 1 712px;min-width:0}
+.scale>span{flex:1 1 0;min-width:0;height:22px;border-radius:6px;font-weight:400;font-size:11px;line-height:22px;text-align:center;white-space:nowrap;cursor:default;display:flex;justify-content:center}
+.scale>span:not(.show)>span{opacity:0;transition:opacity .15s}.scale>span:hover>span,.scale>span:focus>span{opacity:1}
+.scale>span:hover,.scale>span:focus{position:relative;z-index:1}
+.scale .s{display:none}
+
+/* Color steps */
+.down-3{background:var(--down-3);color:#fff}.down-2{background:var(--down-2);color:var(--ink)}.down-1{background:var(--down-1);color:var(--ink)}
+.flat{background:var(--flat);color:var(--ink)}
+.up-1{background:var(--up-1);color:var(--ink)}.up-2{background:var(--up-2);color:var(--ink)}.up-3{background:var(--up-3);color:#fff}
+
+/* Treemap */
+.tile{position:absolute;border-radius:7px;padding:12px 14px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;transition:background-color .3s,filter .2s}
+.tile[data-go]{cursor:pointer}.tile:not([data-go]){cursor:default}
+.tile[data-go]:hover{filter:brightness(.965)}
+.tile b{font:700 15px/20px var(--serif)}
+.tile span{font-weight:500;margin-top:2px;white-space:nowrap}
+.tile span+span{margin-left:10px}
+.tile div{display:flex}
+.tile.sm{padding:8px 9px}.tile.sm b{font:500 12px/16px var(--sans)}.tile.sm span{font-size:12px;line-height:16px;font-weight:400;margin-top:0}
+.tile.sm span:first-child{display:none}.tile.sm span+span{margin-left:0}
+.tile.name div{display:none}.tile.bare>*{visibility:hidden}
+.zoom .tile{transition:left .45s var(--ease),top .45s var(--ease),width .45s var(--ease),height .45s var(--ease),opacity .35s,background-color .3s}
+
+/* Line chart */
+.line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:pan-y}
+.line text{font:400 12px var(--sans);fill:var(--ink-2)}
+.line .key text{font-weight:500;fill:var(--ink)}
+.line .key text+text,.line .key tspan{font-weight:400;fill:var(--ink-2)}
+.line .key[data-go]{cursor:pointer}
+.line .key[data-go]:hover text:first-of-type{text-decoration:underline;text-underline-offset:3px}
+.line path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:d .4s var(--ease),opacity .2s,stroke-width .2s}
+.line path.bench{stroke-width:2}
+.line .dim{opacity:.28}
+.line .dot{transition:transform .4s var(--ease),opacity .2s}
+.line .key{transition:transform .4s var(--ease),opacity .2s}
+.line .hot{cursor:pointer}
+.chips{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.chips button,.chips span{display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;line-height:20px}
+.chips i{width:8px;height:8px;border-radius:50%}
+.chips em{font-style:normal;font-weight:400;color:var(--ink-2)}
+.chips button{text-decoration:underline;text-decoration-color:var(--deep);text-underline-offset:4px}
+
+/* Heatmap */
+.heat{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--deep) transparent}
+.grid{position:relative}
+.months{position:sticky;top:0;z-index:3;display:flex;height:24px;background:var(--panel)}
+.months span{flex:none;font-weight:400;font-size:12px;line-height:16px;color:var(--ink-2);display:flex;justify-content:center;white-space:nowrap;transition:width .4s var(--ease)}
+.months span:first-child{position:sticky;left:0;z-index:1;background:var(--panel)}
+.row{position:absolute;left:0;top:0;z-index:1;display:flex;transition:transform .4s var(--ease),height .4s var(--ease),opacity .25s,visibility .4s}
+.row.sub{z-index:0}
+.row.hid{opacity:0;visibility:hidden;pointer-events:none}
+.label{flex:none;position:sticky;left:0;z-index:1;background:var(--panel);display:flex;align-items:center;transition:width .4s var(--ease)}
+.name b,.name span{display:block}
+.name b{font:700 15px/20px var(--serif);white-space:nowrap}
+@media (max-width:1240px){.tree .name b{font-size:14px}}
+.name span{font-weight:400;font-size:12px;line-height:16px;color:var(--ink-2)}
+.sub .name{padding-left:36px}.sub .name b{font:400 14px/19px var(--sans)}
+.twist{position:relative;flex:none;width:28px;height:28px;margin:0 8px 0 0;border-radius:50%;background:var(--sidebar);color:var(--gold-text);display:flex;align-items:center;justify-content:center;transition:background .2s}
+.twist::after{content:'';position:absolute;inset:-8px -4px}
+.twist:hover{background:var(--deep)}
+.twist svg{transition:transform .3s var(--ease)}.twist[aria-expanded=true] svg{transform:rotate(90deg)}
+.row[data-go]{cursor:pointer}
+.row[data-go]:hover .name b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.row[data-go]:has(.twist:hover) .name b{text-decoration:none}
+.cell{flex:none;display:flex;transition:width .4s var(--ease)}
+.cell span{flex:1;min-width:0;margin:0 3px 3px 0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px;transition:background-color .3s}
+.cell:hover span{box-shadow:inset 0 0 0 2px rgba(22,20,18,.35)}
+.still .row,.still .cell,.still .label,.still .months span,.still .tile,.still path,.still .dot,.still .key{transition:none}
+
+/* Tooltip */
+.tip{position:fixed;z-index:50;width:256px;padding:18px 12px;border-radius:14px;background:var(--tip);color:var(--tip-ink);pointer-events:none;opacity:0;transition:opacity .12s;left:0;top:0}
+.tip.on{opacity:1}
+.tip h2{font:700 20px/26px var(--serif);letter-spacing:-.01em;padding:0 8px}
+.tip .meta{font-style:italic;font-size:13px;line-height:18px;color:var(--tip-muted);padding:0 8px;margin-top:2px}
+.tip .val{font-size:34px;line-height:42px;letter-spacing:-.02em;padding:0 8px;margin-top:12px}
+.tip .sub{font-weight:400;font-size:12px;line-height:16px;color:var(--tip-muted);padding:0 8px}
+.tip dl{margin-top:12px;display:grid;gap:2px}
+.tip dl div{display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;font-size:12px;line-height:16px}
+.tip dl div.on{background:var(--tip-raised)}
+.tip dt{font-weight:400;color:var(--tip-muted);display:flex;align-items:center;gap:9px}
+.tip dt i{width:8px;height:8px;border-radius:50%}
+.tip dd{font-weight:500}
+.tip svg{margin:8px 8px 0}
+.tip.month{width:auto;min-width:256px}.tip.month dl{gap:0}.tip.month dl div{gap:20px;white-space:nowrap;transition:opacity .15s,background-color .15s}
+.tip.lit dl div{opacity:.5}.tip.lit dl div.on{opacity:1}.tip.lit .on dt{color:var(--tip-ink)}.tip.lit .on dd{font-weight:600}
+
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Small screens: controls move to the top, page scrolls */
+.sample{margin:auto 0 0;padding:0 14px;font-style:italic;font-weight:400;font-size:12px;line-height:17px;color:var(--ink-2);text-wrap:balance}
+.sample.end{display:none}
+@media (max-width:860px){
+  .side .sample{display:none}.sample.end{display:block;padding:4px 16px 20px}
+  .app{display:block;height:auto;min-height:100vh;background:var(--panel)}
+  .side{padding:16px;gap:14px;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .side .eyebrow{display:none}
+  .brand{padding:0;display:flex;align-items:center;gap:10px}.brand svg{width:26px;height:24px;margin:0}.brand h1{font-size:17px}
+  .circles{padding:0;gap:6px}.circles button{width:40px;height:40px}
+  .viz{order:3;width:100%}
+  .nav{flex-direction:row}.nav button{flex:1;justify-content:center;gap:8px;padding:0 6px;white-space:nowrap}
+  .head{min-height:0;padding:16px;background:var(--page)}
+  .crumbs{gap:10px 12px}.crumbs li{gap:12px}
+  .crumb>span{font-size:26px;line-height:32px;margin-top:2px}.crumb i{margin-top:-2px}
+  .panel{padding:16px;min-height:0}
+  .bar{margin-bottom:16px}
+  .level{flex:1 0 100%;margin:0}.back+.level{flex-basis:calc(100% - 120px)}
+  .pill{padding:0 10px 0 13px}.back{padding:0 16px 0 12px}.switch{padding:0 13px 0 11px;gap:8px}
+  .stage{flex:none}
+  .tree .name b{line-height:17px;white-space:normal}.tree .name{padding-right:6px}.twist{margin-right:6px}.sub .name{padding-left:34px}
+  .foot{height:auto;padding:14px 0 6px;flex-wrap:wrap}
+  .foot .scale{flex:1 0 100%}.scale>span{font-size:10px}
+  .scale .l{display:none}.scale .s{display:inline}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 66.38 60.77" fill="#B8892E" role="img" aria-label="BY Design"><path d="M47.75,15.4h1.31l5.57-7.76c-2.04-1.74-4.68-2.8-7.58-2.8h-7.21l7.91,10.56Z"/><path d="M25.01,21.9c0-1.05-.66-2.49-3.12-2.49H7.65v5.18h14.24c2.43,0,3.12-1.57,3.12-2.69Z"/><path d="M51.82,21.54v8.63h-6.56v-8.33l-13.04-16.99h-4.66c3,1.18,4.28,3.4,4.28,6.26,0,2.53-.92,4.46-3.15,5.64,2.23,1.18,3.15,3.15,3.15,5.74,0,4.4-2.82,7.68-10.14,7.68H7.65v14.07c0,6.45,5.23,11.68,11.68,11.68h2.81l.23-5.22c2.72,1.31,7.68,2.07,13.29,2.07s7.87-1.02,7.87-2.23c0-4.5-21.95-.07-21.95-10.93,0-5.54,6.07-8.53,14.4-8.53,5.61,0,11.22.85,13.29,2.03l-1.25,5.58c-2.2-1.31-7.78-2-12.27-2-5.54,0-7.68.79-7.68,2.17,0,4.82,21.98.2,21.98,10.7,0,2.45-1.28,4.73-3.9,6.37h.89c6.45,0,11.68-5.23,11.68-11.68v-27.72c0-1.21-.18-2.38-.52-3.47l-6.39,8.49Z"/><path d="M21.89,9.5h-11.88c-1.13,1.49-1.9,3.26-2.2,5.18h14.08c2.4,0,3.12-1.38,3.12-2.46,0-1.02-.72-2.72-3.12-2.72Z"/></svg>
+      <h1>Consumer Spending</h1>
+    </div>
+    <div class="viz">
+      <p class="eyebrow">Visualizations</p>
+      <div class="nav" id="viz" role="group" aria-label="Visualization">
+        <button data-viz="treemap"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="8.4" height="14" rx="2"/><rect x="10.6" y="1" width="4.4" height="7.4" rx="1.6"/><rect x="10.6" y="9.6" width="4.4" height="5.4" rx="1.6"/></svg>Treemap</button>
+        <button data-viz="line"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12L5.5 7.5L9 10L14.5 3.5"/></svg>Line chart</button>
+        <button data-viz="heatmap"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="4" height="4" rx="1.2"/><rect x="6" y="1" width="4" height="4" rx="1.2"/><rect x="11" y="1" width="4" height="4" rx="1.2"/><rect x="1" y="6" width="4" height="4" rx="1.2"/><rect x="6" y="6" width="4" height="4" rx="1.2"/><rect x="11" y="6" width="4" height="4" rx="1.2"/><rect x="1" y="11" width="4" height="4" rx="1.2"/><rect x="6" y="11" width="4" height="4" rx="1.2"/><rect x="11" y="11" width="4" height="4" rx="1.2"/></svg>Heatmap</button>
+      </div>
+    </div>
+    <div>
+      <p class="eyebrow">Comparison</p>
+      <div class="circles" id="cmp" role="group" aria-label="Comparison">
+        <button data-p="MoM" title="Month over month" aria-label="Month over month">M</button>
+        <button data-p="YoY" title="Year over year" aria-label="Year over year">Y</button>
+        <button data-p="5Y" title="5 year" aria-label="5 year">5Y</button>
+      </div>
+    </div>
+    <p class="sample">Sample Data for Prototyping Purposes Only</p>
+  </aside>
+  <main class="main">
+    <nav class="head" aria-label="Breadcrumb"><ol class="crumbs" id="crumbs"></ol></nav>
+    <section class="panel" aria-label="Chart">
+      <div class="bar" id="bar"></div>
+      <div class="stage" id="stage"></div>
+      <div class="foot" id="foot"></div>
+    </section>
+  </main>
+  <p class="sample end">Sample Data for Prototyping Purposes Only</p>
+</div>
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ── DATA ─────────────────────────────────────────────────────────────────
+   Everything here is made up. Each brand gets a repeatable random monthly
+   series; industries and categories are the sum of what is inside them.
+   Values are in $ billions for the latest month.                          */
+const TREE = {
+  'Discretionary': {
+    'Luxury goods': {'Maison Orlenne':118,'Valcourt & Fils':92,'Tessaro':71,'Noir Atelier':58,'Halden Watch':44,'Kestrel Row':37,'Aurenne':29,'Sable & Finch':21},
+    'Experiences': {'Lumen Live':96,'Summit Passes':74,'Parkway Cinemas':52,'Openair Fest':41,'Questhouse':27},
+    'Apparel & footwear': {'Fieldnorth':104,'Stride Union':81,'Loomhaus':55,'Cotton Row':43,'Pacer Lab':30},
+    'Dining out': {'Ember Grill':88,'Daybreak Coffee':69,'Noodle Post':47,'Corner Slice':33},
+    'Home & decor': {'Casa Nord':66,'Oak & Linen':49,'Brightwell':35,'Foldhaus':22},
+    'Electronics': {'Voltari':109,'Pixelforge':63,'Hearsay Audio':38,'Orbit Home':25}
+  },
+  'Non-discretionary': {'Housing':720,'Groceries':540,'Healthcare':480,'Utilities':230,'Fuel & transit':190},
+  'Education & communication': {'Phone plans':410,'Tuition':290,'Childcare':260,'Internet service':210,'Books & supplies':150},
+  'Financial services': {'Banking':380,'Insurance':240,'Asset management':170,'Payments':130,'Lending':90}
+};
+/* Brands that split an industry's own series */
+const SPLIT = {
+  'Housing': {'Harborstead':230,'Keywell Homes':180,'Maple & Main':140,'Northgate Living':100,'Plinth Rentals':70},
+  'Groceries': {'Farrow Market':170,'Daily Crate':130,'Millstone Foods':105,'Pantry Lane':80,'Greenbasket':55},
+  'Healthcare': {'Caredale':150,'Fernwell Clinics':125,'Novira':90,'Pathlight Health':70,'Medlane':45},
+  'Utilities': {'Gridwell':85,'Clearline Water':65,'Sunfield Power':48,'Hearth Gas':32},
+  'Fuel & transit': {'Pumpline':70,'Metroloop':52,'Railhop':40,'Voltstop':28},
+  'Phone plans': {'Callwell':130,'Signalhouse':100,'Mobley':80,'Ringtree':60,'Dialpost':40},
+  'Tuition': {'Northfold University':105,'Eastmere College':82,'Larkspur Institute':61,'Quill Academy':42},
+  'Childcare': {'Tumbleway':95,'Sprout & Co':72,'Nestling House':55,'Daywell':38},
+  'Internet service': {'Fiberlane':76,'Wavecrest':58,'Homelink One':46,'Netherby':30},
+  'Books & supplies': {'Pagefolk':55,'Inkwell & Pine':42,'Pencilbox':31,'Shelfmark':22},
+  'Banking': {'Tidewell Bank':130,'Copperline Bank':105,'First Marrow':85,'Cedar Union':60},
+  'Insurance': {'Shelterly':88,'Oakshield':67,'Safe Passage':50,'Umbra Life':35},
+  'Asset management': {'Longview Row':62,'Meridian Fold':48,'Kestmoor':36,'Palisade Nine':24},
+  'Payments': {'Tapwell':48,'Coinlane':36,'Paybird':27,'Swipe & Go':19},
+  'Lending': {'Lendry':33,'Openhand':26,'Brightloan':18,'Quarter Credit':13}
+};
+
+/* Fixed random seeds, so these series don't change if the label does */
+const SEED = {'Phone plans':'Manufacturing','Tuition':'Construction','Childcare':'Energy','Internet service':'Logistics','Books & supplies':'Materials'};
+
+const PRE = 13, LAST = 120;               /* 121 months; the last is Nov 2026 */
+const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function series(name, v) {
+  const r = rng(hash(name)), g = -.05 + r()*.14, a = .03 + r()*.05, p = 28 + r()*30, f = r()*6.28, b = .006 + r()*.012, q = 7 + r()*7, k = r()*6.28;
+  const at = (t, z) => g/12*(t-107) + a*Math.sin(6.283*t/p + f) + b*Math.sin(6.283*t/q + k) + (z-.5)*.008;
+  const s = []; for (let t = 0; t < 108; t++) s.push(at(t, r()));
+  const r2 = rng(hash(name) + 1), pre = []; for (let t = -PRE; t < 0; t++) pre.push(at(t, r2()));
+  return pre.concat(s).map(x => v * Math.exp(x - s[107]));
+}
+const sum = kids => kids[0].s.map((_, i) => kids.reduce((t, k) => t + k.s[i], 0));
+const byValue = (a, b) => b.v - a.v;
+function build(name, x) {
+  if (typeof x === 'number') {
+    const n = {name, s: series(SEED[name] || name, x), v: x};
+    if (SPLIT[name]) {
+      const kids = Object.entries(SPLIT[name]).map(([k, v]) => ({name: k, s: series(k, v)})), tot = sum(kids);
+      for (const k of kids) { k.s = k.s.map((v, t) => v / tot[t] * n.s[t]); k.v = k.s[LAST]; }
+      n.kids = kids;
+    }
+    return n;
+  }
+  const kids = Object.entries(x).map(([k, v]) => build(k, v)).sort(byValue), s = sum(kids);
+  return {name, s, v: s[LAST], kids};
+}
+const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-');
+const ROOT = build('Spending categories', TREE);
+(function link(n, up) { n.up = up; n.slug = slug(n.name); (n.kids || []).forEach(k => link(k, n)); })(ROOT, null);
+const trail = n => n ? [...trail(n.up), n] : [];
+
+/* ── FORMATTING ───────────────────────────────────────────────────────── */
+const LAG = {MoM: 1, YoY: 12, '5Y': 60};
+const PNAME = {MoM: 'Month over month', YoY: 'Year over year', '5Y': '5 year'};
+const VS = {MoM: 'vs. last month', YoY: 'vs. a year ago', '5Y': 'vs. 5 years ago'};
+const STEPS = {MoM: [.25, 1, 2], YoY: [1, 5, 10], '5Y': [5, 15, 30]};
+const change = (n, p, t = LAST) => (n.s[t] / n.s[t - LAG[p]] - 1) * 100;
+const pct = v => { const s = Math.abs(v).toFixed(1); return (s === '0.0' ? '' : v > 0 ? '+' : '−') + s + '%'; };
+const usd = v => v >= 1000 ? '$' + (v/1000).toFixed(2) + 'T' : '$' + Math.round(v) + 'B';
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const month = t => { const m = 2026*12 + 10 - (LAST - t); return MONTHS[m % 12] + ' ’' + String(Math.floor(m/12)).slice(2); };
+const tone = (v, p) => { const a = Math.abs(v), [x, y, z] = STEPS[p]; return a < x ? 'flat' : (v > 0 ? 'up-' : 'down-') + (a < y ? 1 : a < z ? 2 : 3); };
+const sign = v => { const t = pct(v)[0]; return t === '+' ? 'up' : t === '−' ? 'down' : 'none'; };
+const esc = s => s.replace(/&/g, '&amp;');
+const SERIES = ['#1F86C4','#F0831A','#0A8F52','#D6A21C','#6A5BB0','#E0604C','#23A79B','#A24C8C'], BENCH = '#8C847A';
+
+/* ── STATE + NAVIGATION ───────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const crumbs = $('crumbs'), bar = $('bar'), stage = $('stage'), foot = $('foot'), tip = $('tip');
+const state = {node: ROOT, viz: 'treemap', p: 'YoY', range: '24 months', bench: true, sort: 'Total spend'};
+/* Each view has a plain #name, such as #heatmap-discretionary-luxury-goods, so it can be linked to */
+const VIEWS = new Map();
+const nameOf = (viz, n) => [viz, ...trail(n).slice(1).map(x => x.slug)].join('-');
+(function add(n) { for (const viz of ['treemap','line','heatmap']) VIEWS.set(nameOf(viz, n), {viz, node: n}); (n.kids || []).filter(k => k.kids).forEach(add); })(ROOT);
+const read = () => VIEWS.get(location.hash.slice(1)) || {viz: 'treemap', node: ROOT};
+const same = (a, b) => a.node === b.node && a.viz === b.viz;
+const here = () => ({node: state.node, viz: state.viz});
+const stack = [];
+function go(next) {
+  const from = here(), to = {...from, ...next}; if (same(from, to)) return;
+  stack.push(from); Object.assign(state, to); render(from);
+  try { location.hash = nameOf(state.viz, state.node); } catch (e) {}
+}
+function back() {
+  const from = here(); Object.assign(state, stack.pop() || {node: state.node.up || ROOT}); render(from);
+  try { location.replace('#' + nameOf(state.viz, state.node)); } catch (e) {}
+}
+addEventListener('hashchange', () => {           /* the browser's own back and forward buttons */
+  const from = here(), to = read(); if (same(from, to)) return;
+  if (stack.length && same(stack[stack.length - 1], to)) stack.pop(); else stack.push(from);
+  Object.assign(state, to); render(from);
+});
+
+/* ── TOOLTIP ──────────────────────────────────────────────────────────── */
+let tipKey = null;
+function showTip(key, html, x, y, cls = '') {
+  if (tipKey !== key) { tip.innerHTML = html(); tip.className = 'tip on ' + cls; tipKey = key; }
+  const w = tip.offsetWidth, h = tip.offsetHeight, W = innerWidth, H = innerHeight;
+  let l = x + 18, t = y + 18; if (l + w > W - 8) l = x - w - 18; if (l < 8) l = Math.max(8, Math.min(W - w - 8, x - w/2));
+  if (t + h > H - 8) t = Math.max(8, H - h - 8);
+  tip.style.transform = `translate(${Math.round(l)}px,${Math.round(t)}px)`;
+}
+function hideTip() { tipKey = null; tip.classList.remove('on'); }
+const compare = (n, t) => '<dl>' + ['YoY','MoM','5Y'].map(p => `<div class="${p === state.p ? 'on' : ''}"><dt>${PNAME[p]}</dt><dd>${pct(change(n, p, t))}</dd></div>`).join('') + '</dl>';
+const where = n => trail(n.up).slice(1).map(x => esc(x.name)).join(' / ') || 'Spending category';
+function tileTip(n) {
+  const d = n.s.slice(-12), lo = Math.min(...d), hi = Math.max(...d);
+  const pts = d.map((v, i) => `${3 + i*19} ${(37 - (v-lo)/(hi-lo)*34).toFixed(1)}`), [ex, ey] = pts[11].split(' ');
+  return `<h2>${esc(n.name)}</h2><p class="meta">${where(n)}</p><p class="val">${usd(n.v)}</p><p class="sub">${Math.round(n.v/n.up.v*100)}% of ${n.up === ROOT ? 'total spending' : esc(n.up.name)}</p>${compare(n, LAST)}<p class="meta" style="margin-top:12px">Last 12 months</p><svg width="216" height="40" fill="none"><path d="M${pts.join('L')}" stroke="#C9BFAE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${ex}" cy="${ey}" r="3.5" fill="#E0B45C"/></svg>`;
+}
+const cellTip = (n, t) => `<h2>${esc(n.name)}</h2><p class="meta">${month(t)}${n.up === ROOT ? '' : ' / ' + esc(n.up.name)}</p><p class="val">${usd(n.s[t])}</p>${compare(n, t)}`;
+
+/* ── CHROME ───────────────────────────────────────────────────────────── */
+const ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3.5M7.5 4L3.5 8L7.5 12"/></svg>';
+const CHEV = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#5A524A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5L8 10.5L12 6.5"/></svg>';
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function drop(key, label, options) {
+  const d = el('div', 'drop'), b = el('button', 'pill', `<em>${label}</em><strong>${state[key]}</strong>${CHEV}`), m = el('div', 'menu');
+  b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false'); m.setAttribute('role', 'listbox'); m.setAttribute('aria-label', label); m.hidden = true;
+  const open = on => { m.hidden = !on; b.setAttribute('aria-expanded', on); if (on) { hideTip(); m.querySelector('[aria-selected=true]').focus({focusVisible: false}); } };
+  for (const o of options) {
+    const i = el('button', '', o); i.setAttribute('role', 'option'); i.setAttribute('aria-selected', o === state[key]); m.append(i);
+    i.onclick = () => { state[key] = o; b.querySelector('strong').textContent = o; for (const x of m.children) x.setAttribute('aria-selected', x === i); open(false); b.focus({focusVisible: false}); draw(); };
+  }
+  b.onclick = () => open(m.hidden);
+  d.onkeydown = e => {
+    if (e.key === 'Escape') { open(false); b.focus(); }
+    if (!m.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); const k = [...m.children], i = k.indexOf(document.activeElement); k[(i + (e.key === 'ArrowDown' ? 1 : -1) + k.length) % k.length].focus(); }
+  };
+  d.addEventListener('focusout', e => { if (e.relatedTarget && !d.contains(e.relatedTarget)) open(false); });
+  d.close = () => open(false); d.append(b, m); return d;
+}
+addEventListener('pointerdown', e => { for (const d of document.querySelectorAll('.drop')) if (!d.contains(e.target)) d.close(); });
+
+function drawCrumbs() {
+  crumbs.innerHTML = ''; const path = trail(state.node);
+  path.forEach((n, i) => {
+    const li = el('li'), cur = i === path.length - 1, c = el(cur ? 'div' : 'button', 'crumb'), v = change(n, state.p);
+    c.innerHTML = `<b>${n === ROOT ? 'Spend total' : esc(n.name)}</b><span>${usd(n.v)}</span><i class="${sign(v)}">${pct(v)}</i>`;
+    if (cur) c.setAttribute('aria-current', 'page'); else c.onclick = () => go({node: n});
+    li.append(c); crumbs.append(li);
+  });
+}
+function drawBar() {
+  bar.innerHTML = '';
+  if (state.node !== ROOT) { const b = el('button', 'pill back', ARROW + 'Back'); b.onclick = back; bar.append(b); }
+  bar.append(el('h2', 'level', ['Spending categories','Industries','Brands'][trail(state.node).length - 1]));
+  if (state.viz === 'line') {
+    bar.append(drop('range', 'Range', ['12 months','24 months','5 years']));
+    const t = el('button', 'pill switch', 'Show benchmark'); t.setAttribute('role', 'switch'); t.setAttribute('aria-checked', state.bench);
+    t.onclick = () => { state.bench = !state.bench; t.setAttribute('aria-checked', state.bench); draw(); }; bar.append(t);
+  }
+  if (state.viz === 'heatmap') bar.append(drop('sort', 'Sort by', ['Total spend','Biggest rise','Biggest drop','A–Z']));
+}
+function drawFoot() {
+  foot.className = 'foot';
+  if (state.viz === 'line') { foot.classList.add('note'); foot.innerHTML = `<i>Change in total spend ${VS[state.p]}, by ${state.range === '5 years' ? 'quarter' : 'month'}.${state.bench ? ` The gray line is ${state.node === ROOT ? 'all categories' : esc(state.node.name) + ' overall'}.` : ''}</i>`; return; }
+  const [a, b, c] = STEPS[state.p];
+  const S = [['down-3',`<−${c}%`,1],['down-2',`−${b} to −${c}%`],['down-1',`−${a} to −${b}%`],['flat',`within ${a}%`,1,`±${a}%`],['up-1',`+${a} to +${b}%`],['up-2',`+${b} to +${c}%`],['up-3',`>+${c}%`,1]];
+  foot.innerHTML = '<div class="scale" role="group" aria-label="Color scale: percent change">' + S.map(([k, l, show, s]) => { l = l.replace('<', '&lt;'); return `<span class="${k}${show ? ' show' : ''}" tabindex="0"><span class="l">${l}</span><span class="s">${s || l}</span></span>`; }).join('') + '</div>';
+}
+function drawSide() {
+  for (const b of $('viz').children) b.setAttribute('aria-pressed', b.dataset.viz === state.viz);
+  for (const b of $('cmp').children) b.setAttribute('aria-pressed', b.dataset.p === state.p);
+}
+$('viz').onclick = e => { const b = e.target.closest('button'); if (b) go({viz: b.dataset.viz}); };
+$('cmp').onclick = e => { const b = e.target.closest('button'); if (b) { state.p = b.dataset.p; hideTip(); drawSide(); drawCrumbs(); draw(); } };
+
+const small = () => innerWidth <= 860;
+function size(h) { stage.style.height = small() ? h + 'px' : ''; return [stage.clientWidth, stage.clientHeight]; }
+
+/* ── TREEMAP ──────────────────────────────────────────────────────────── */
+function squarify(items, x, y, w, h) {
+  const k = w*h / items.reduce((s, i) => s + i.v, 0); let rest = items.map(n => ({n, a: n.v*k})); const out = [];
+  const worst = (r, s) => { const S = r.reduce((t, i) => t + i.a, 0); return Math.max(...r.map(i => Math.max(s*s*i.a/(S*S), S*S/(s*s*i.a)))); };
+  while (rest.length) {
+    const s = Math.min(w, h), r = [rest[0]]; let i = 1; while (i < rest.length && worst([...r, rest[i]], s) <= worst(r, s)) r.push(rest[i++]);
+    const S = r.reduce((t, q) => t + q.a, 0), d = S/s, wide = w >= h; let o = 0;
+    for (const q of r) { const l = q.a/d; out.push(wide ? {n: q.n, x, y: y+o, w: d, h: l} : {n: q.n, x: x+o, y, w: l, h: d}); o += l; }
+    if (wide) { x += d; w -= d; } else { y += d; h -= d; } rest = rest.slice(i);
+  }
+  return out;
+}
+const layout = (n, W, H) => squarify(n.kids, 0, 0, W, H);
+const put = (e, r) => Object.assign(e.style, {left: r.x + 1.5 + 'px', top: r.y + 1.5 + 'px', width: Math.max(0, r.w - 3) + 'px', height: Math.max(0, r.h - 3) + 'px'});
+function treemap(from) {
+  const [W, H] = size(Math.max(440, innerHeight - 360)), n = state.node, rects = layout(n, W, H);
+  const keep = stage.dataset.key === 'treemap' + n.name;
+  if (!keep) {
+    stage.className = 'stage'; stage.innerHTML = ''; stage.dataset.key = 'treemap' + n.name;
+    for (const {n: k} of rects) {
+      const b = el('button', 'tile', `<b>${esc(k.name)}</b><div><span></span><span></span></div>`); b.node = k; stage.append(b);
+      if (k.kids) { b.dataset.go = ''; b.onclick = () => go({node: k}); } else b.setAttribute('aria-disabled', 'true');
+      b.onpointermove = e => { if (e.pointerType === 'mouse') showTip(b, () => tileTip(k), e.clientX, e.clientY); }; b.onpointerleave = hideTip;
+      b.onfocus = () => { if (b.matches(':focus-visible')) { const r = b.getBoundingClientRect(); showTip(b, () => tileTip(k), r.left + 40, r.top + 40); } }; b.onblur = hideTip;
+      if (!k.kids) b.onclick = e => { if (tipKey === b && e.pointerType !== 'mouse') hideTip(); else showTip(b, () => tileTip(k), e.clientX, e.clientY); };
+    }
+  }
+  const tiles = [...stage.children];
+  const sizeOf = (b, r) => { const w = r.w, h = r.h; b.classList.toggle('sm', w < 150 || h < 70); b.classList.toggle('name', h < 48); b.classList.toggle('bare', w < 48 || h < 28); };
+  rects.forEach((r, i) => {
+    const b = tiles[i], v = change(r.n, state.p), t = tone(v, state.p);
+    b.classList.remove('down-3','down-2','down-1','flat','up-1','up-2','up-3'); b.classList.add(t);
+    const [x, y] = b.querySelectorAll('span'); x.textContent = usd(r.n.v); y.textContent = pct(v); sizeOf(b, r);
+    b.setAttribute('aria-label', `${r.n.name}, ${usd(r.n.v)}, ${pct(v)} ${VS[state.p]}`);
+  });
+  /* Zoom: children grow out of the tile that was clicked, or the parent's tile shrinks back into place */
+  let start = null;
+  if (!keep && from && from.viz === 'treemap') {
+    if (trail(n).includes(from.node)) { const step = trail(n)[trail(from.node).length], o = layout(from.node, W, H).find(r => r.n === step); if (o) start = rects.map(r => ({x: o.x + r.x/W*o.w, y: o.y + r.y/H*o.h, w: r.w/W*o.w, h: r.h/H*o.h})); }
+    else if (trail(from.node).includes(n)) { const step = trail(from.node)[trail(n).length]; start = rects.map(r => r.n === step ? {x: 0, y: 0, w: W, h: H, top: 1} : {...r, fade: 1}); }
+  }
+  if (start) {
+    stage.classList.remove('zoom');
+    tiles.forEach((b, i) => { put(b, start[i]); b.style.zIndex = start[i].top ? 2 : ''; b.style.opacity = start[i].fade ? 0 : ''; });
+    stage.offsetWidth; stage.classList.add('zoom');
+    tiles.forEach((b, i) => { put(b, rects[i]); b.style.opacity = ''; });
+    setTimeout(() => { stage.classList.remove('zoom'); tiles.forEach(b => b.style.zIndex = ''); }, 480);
+  } else tiles.forEach((b, i) => put(b, rects[i]));
+}
+
+/* ── LINE CHART ───────────────────────────────────────────────────────── */
+const NS = 'http://www.w3.org/2000/svg';
+const svg = (tag, at, par) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.append(e); return e; };
+const seq = (span, by) => { const o = []; for (let t = LAST; t > LAST - span; t -= by) o.unshift(t); return o; };
+const RANGE = {'12 months': [seq(12, 1), 1], '24 months': [seq(24, 1), 3], '5 years': [seq(61, 3), 2]};
+const morph = window.CSS && CSS.supports && CSS.supports('d', 'path("M0 0")');
+let L = null;
+function line() {
+  const n = state.node, p = state.p, [ts, every] = RANGE[state.range], K = ts.length, narrow = innerWidth <= 700;
+  const [W, H] = size(narrow ? 400 : 460), chipH = narrow ? 26 * Math.ceil((n.kids.length + 1) / 2) + 8 : 0;
+  const x0 = 52, x1 = W - (narrow ? 14 : 240), top = 8, bot = H - 30 - chipH, dx = (x1 - x0)/(K - 1), pad = Math.min(dx/2, 18.8);
+  const all = n.kids.map((k, i) => ({n: k, c: SERIES[i]})).concat({n, c: BENCH, bench: true}); for (const s of all) s.d = ts.map(t => change(s.n, p, t));
+  const vals = all.flatMap(s => s.d).concat(0); let lo = Math.min(...vals), hi = Math.max(...vals);
+  const st = [.5,1,2,5,10,20,25,50,100].find(s => (hi - lo)/s <= 7); lo = Math.floor(lo/st)*st; hi = Math.ceil(hi/st)*st;
+  const Y = v => top + (hi - v)/(hi - lo)*(bot - top), X = i => x0 + i*dx;
+  const key = 'line' + n.name + state.range + narrow;
+  if (stage.dataset.key !== key) {
+    stage.className = 'stage line'; stage.innerHTML = ''; stage.dataset.key = key;
+    const s = svg('svg', {role: 'img', tabindex: 0}, stage);
+    L = {s, ax: svg('g', {}, s), col: svg('rect', {rx: 6, fill: '#E0D8C6', opacity: 0, y: top}, s), over: svg('g', {}, s), lines: new Map(), ends: new Map(), keys: new Map(), i: null};
+    for (const q of [all[all.length - 1], ...all.slice(0, -1)]) {
+      L.lines.set(q.n, svg('path', {stroke: q.c, class: q.bench ? 'bench' : ''}, L.over));
+      L.ends.set(q.n, svg('circle', {r: 5, fill: q.c, class: 'dot'}, L.over));
+      if (!narrow) {
+        const g = svg('g', {class: 'key'}, L.over); svg('circle', {cx: 4, cy: 0, r: 4, fill: q.c}, g); const a = svg('text', {x: 15, y: 4}, g); a.textContent = q.bench && n === ROOT ? 'All categories' : q.n.name; svg('text', {y: 4}, g); L.keys.set(q.n, g);
+        if (!q.bench && q.n.kids) { g.dataset.go = ''; g.setAttribute('role', 'button'); g.setAttribute('tabindex', 0); g.setAttribute('aria-label', 'Open ' + q.n.name); g.onclick = e => { e.stopPropagation(); go({node: q.n}); }; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go({node: q.n}); } }; }
+      }
+    }
+    s.onpointermove = move; s.onpointerdown = e => { if (e.pointerType !== 'mouse') move(e); }; s.onpointerleave = clear; s.onclick = e => { if (L.near && L.near.n.kids && !L.near.bench) go({node: L.near.n}); };
+    s.onkeydown = e => { if (e.target !== s || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); const m = L.m, i = L.i == null ? m.K - 1 : Math.max(0, Math.min(m.K - 1, L.i + (e.key === 'ArrowLeft' ? -1 : 1))), r = s.getBoundingClientRect(); point(i, r.left + m.X(i), r.top + 40); }; s.onblur = clear;
+    if (narrow) {
+      const c = el('div', 'chips'); stage.append(c); L.chips = c;
+    }
+  }
+  L.m = {all, ts, K, X, Y, x0, x1, dx, pad, top, bot};
+  L.s.setAttribute('aria-label', `Line chart: change in total spend ${VS[p]} for ${n.kids.map(k => k.name).join(', ')}, last ${state.range}. Use the left and right arrow keys to read values.`);
+  /* axes */
+  L.ax.innerHTML = ''; let j = 0;
+  for (let v = lo; v <= hi + 1e-6; v += st, j++) {
+    const z = Math.abs(v) < 1e-6; if (j % 2) svg('rect', {x: x0 - pad, y: Y(v), width: x1 - x0 + pad*2, height: Y(v - st) - Y(v), rx: 6, fill: '#F4EFE4'}, L.ax);
+    svg('text', {x: x0 - pad - 10, y: Y(v) + 4, 'text-anchor': 'end'}, L.ax).textContent = (z ? '0' : (v > 0 ? '+' : '−') + (st < 1 ? Math.abs(v).toFixed(1) : Math.round(Math.abs(v)))) + '%';
+  }
+  svg('rect', {x: x0 - pad, y: Y(0), width: x1 - x0 + pad*2, height: 1, fill: BENCH}, L.ax);
+  let ev = every; while (ev*dx < 48) ev += every;
+  ts.forEach((t, i) => { if ((K - 1 - i) % ev === 0) svg('text', {x: X(i), y: bot + 24, 'text-anchor': narrow && i === K - 1 ? 'end' : 'middle'}, L.ax).textContent = month(t); });
+  /* marks */
+  const shown = all.filter(s => !s.bench || state.bench), lab = shown.map(s => ({s, y: Y(s.d[K-1])})).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < lab.length; i++) lab[i].y = Math.max(lab[i].y, lab[i-1].y + 22);
+  let mx = bot; for (let i = lab.length - 1; i >= 0; i--) { lab[i].y = Math.min(lab[i].y, mx); mx = lab[i].y - 22; }
+  for (const s of all) {
+    const on = !s.bench || state.bench, d = s.d.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(''), P = L.lines.get(s.n), E = L.ends.get(s.n), G = L.keys.get(s.n);
+    P.setAttribute('d', d); if (morph) P.style.d = `path("${d}")`; E.style.transform = `translate(${x1}px,${Y(s.d[K-1])}px)`;
+    P.style.display = E.style.display = on ? '' : 'none';
+    if (G) { G.style.display = on ? '' : 'none'; if (on) { G.style.transform = `translate(${x1 + 24}px,${lab.find(l => l.s === s).y}px)`; const [a, b] = G.querySelectorAll('text'); b.textContent = pct(s.d[K-1]); b.setAttribute('x', 22 + a.getComputedTextLength()); } }
+  }
+  if (L.chips) {
+    L.chips.innerHTML = '';
+    for (const s of shown) { const b = el(s.n.kids && !s.bench ? 'button' : 'span', '', `<i style="background:${s.c}"></i>${s.bench && n === ROOT ? 'All categories' : esc(s.n.name)} <em>${pct(s.d[K-1])}</em>`); if (s.n.kids && !s.bench) b.onclick = () => go({node: s.n}); L.chips.append(b); }
+  }
+  L.col.setAttribute('height', bot - top); clear();
+}
+function point(i, cx, cy) {
+  const m = L.m, shown = m.all.filter(s => !s.bench || state.bench), a = Math.max(m.x0 - m.pad, m.X(i) - m.dx/2), b = Math.min(m.x1 + m.pad, m.X(i) + m.dx/2); L.i = i;
+  L.col.setAttribute('x', a); L.col.setAttribute('width', b - a); L.col.setAttribute('opacity', .6);
+  showTip('m' + i + state.p + state.range + state.bench, () => `<h2>${month(m.ts[i])}</h2><p class="meta">Change ${VS[state.p]}</p><dl>${shown.map(s => `<div><dt><i style="background:${s.c}"></i>${s.bench ? (s.n === ROOT ? 'All categories' : esc(s.n.name) + ' overall') : esc(s.n.name)}</dt><dd>${pct(s.d[i])}</dd></div>`).join('')}</dl>`, cx, cy, 'month');
+  tip.classList.toggle('lit', !!L.near); [...tip.querySelectorAll('dl div')].forEach((d, k) => d.classList.toggle('on', shown[k] === L.near));
+}
+function focusLine(s) { L.near = s; for (const map of [L.lines, L.ends, L.keys]) for (const [n, e] of map) e.classList.toggle('dim', !!s && n !== s.n); L.s.classList.toggle('hot', !!(s && s.n.kids && !s.bench)); }
+function move(e) {
+  const m = L.m, r = L.s.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (x < m.x0 - m.pad || x > m.x1 + m.pad || y < 0 || y > m.bot + 8) return clear();
+  const f = Math.max(0, Math.min(m.K - 1, (x - m.x0)/m.dx)), i0 = Math.floor(f), i1 = Math.min(m.K - 1, i0 + 1); let best = null, bd = 12;
+  for (const s of m.all) { if (s.bench && !state.bench) continue; const v = s.d[i0] + (s.d[i1] - s.d[i0])*(f - i0), d = Math.abs(m.Y(v) - y); if (d < bd) { bd = d; best = s; } }
+  if (best !== L.near) focusLine(best);
+  point(Math.round(f), e.clientX, e.clientY);
+}
+function clear() { if (!L) return; L.i = null; L.col.setAttribute('opacity', 0); focusLine(null); hideTip(); }
+
+/* ── HEATMAP ──────────────────────────────────────────────────────────── */
+const open = new Set();                          /* expanded categories on the opening heatmap */
+const TWIST = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4L10 8L6 12"/></svg>';
+function heatmap() {
+  const n = state.node, tree = n === ROOT, N = 12, first = LAST - N + 1, sm = small(), key = 'heat' + n.name;
+  const sorted = kids => [...kids].sort({'Total spend': byValue, 'Biggest rise': (a, b) => change(b, state.p) - change(a, state.p), 'Biggest drop': (a, b) => change(a, state.p) - change(b, state.p), 'A–Z': (a, b) => a.name.localeCompare(b.name)}[state.sort]);
+  const shown = sorted(n.kids).flatMap(k => tree && open.has(k) ? [k, ...sorted(k.kids)] : [k]), count = shown.length;
+  if (stage.dataset.key !== key) {
+    stage.className = 'stage heat' + (tree ? ' tree' : ''); stage.dataset.key = key;
+    const g = el('div', 'grid'), m = el('div', 'months'); stage.replaceChildren(g); stage.scrollTop = 0; m.setAttribute('aria-hidden', 'true'); m.append(el('span')); g.append(m);
+    for (let i = 0; i < N; i++) m.append(el('span', '', month(first + i)));
+    for (const r of n.kids.flatMap(k => tree ? [k, ...k.kids] : [k])) {
+      const top = tree && r.up === ROOT, R = el('div', 'row' + (tree && !top ? ' sub' : '')), l = el('div', 'label'); R.node = r; R.append(l);
+      if (top) {
+        const t = el('button', 'twist', TWIST); t.setAttribute('aria-label', 'Show industries in ' + r.name); l.append(t); R.twist = t;
+        t.onclick = e => { e.stopPropagation(); hideTip(); open.has(r) ? open.delete(r) : open.add(r); heatmap(); };
+      }
+      l.append(el(r.kids ? 'button' : 'div', 'name', `<b>${esc(r.name)}</b><span>${usd(r.v)}</span>`));
+      for (let i = 0; i < N; i++) {
+        const t = first + i, C = el('div', 'cell', '<span></span>'); C.t = t; R.append(C);
+        C.onpointermove = e => { if (e.pointerType === 'mouse') showTip(C, () => cellTip(r, t), e.clientX, e.clientY); }; C.onpointerleave = hideTip;
+        if (!r.kids) C.onclick = e => showTip(C, () => cellTip(r, t), e.clientX, e.clientY);
+      }
+      if (r.kids) { R.dataset.go = ''; R.onclick = () => go({node: r}); }
+      g.append(R);
+    }
+  }
+  /* Squares shrink to make room as a category opens; if they would get too small, the chart scrolls instead */
+  let c, lw;
+  if (sm) { c = 58; size(24 + count*c + 12); lw = tree ? 156 : 124; }
+  else {
+    size(); const H = stage.clientHeight, wide = () => Math.max(46, Math.floor((stage.clientWidth - (tree ? (innerWidth > 1240 ? 256 : 228) : 160))/N));
+    stage.style.overflowY = 'hidden'; c = Math.min(wide(), 110, Math.floor((H - 24)/count));
+    if (c < 46) { stage.style.overflowY = 'scroll'; c = Math.min(wide(), 60); }
+    lw = stage.clientWidth - N*c;
+  }
+  if (sm) stage.style.overflowY = 'hidden';
+  const g = stage.firstChild, full = lw + N*c, ms = g.firstChild.children; g.style.width = full + 'px'; g.style.height = 24 + count*c + 'px';
+  ms[0].style.width = lw + 'px'; for (let i = 1; i <= N; i++) ms[i].style.width = c + 'px';
+  for (const R of g.querySelectorAll('.row')) {
+    const r = R.node, at = shown.indexOf(r), hid = at < 0, [l, ...cells] = R.children;
+    R.classList.toggle('hid', hid); R.style.transform = `translateY(${24 + (hid ? shown.indexOf(r.up) : at)*c}px)`; R.style.height = c + 'px'; l.style.width = lw + 'px';
+    if (R.twist) R.twist.setAttribute('aria-expanded', open.has(r));
+    l.lastChild.setAttribute('aria-label', `${r.name}, ${usd(r.v)}, ${pct(change(r, state.p))} ${VS[state.p]}`);
+    for (const C of cells) { const v = change(r, state.p, C.t), x = C.firstChild; C.style.width = c + 'px'; x.className = tone(v, state.p); x.textContent = pct(v); }
+  }
+  if (sm && stage.dataset.w !== key + full) { stage.scrollLeft = full; stage.dataset.w = key + full; }   /* start at the latest month */
+}
+
+/* ── RENDER ───────────────────────────────────────────────────────────── */
+function draw(from) { drawFoot(); ({treemap, line, heatmap})[state.viz](from); }
+function render(from) { hideTip(); drawSide(); drawCrumbs(); drawBar(); draw(from); }
+Object.assign(state, read());
+render();
+let rz, lastW = innerWidth, lastH = innerHeight;
+new ResizeObserver(() => {
+  if (small() && innerWidth === lastW && Math.abs(innerHeight - lastH) < 140) return;   /* ignore mobile toolbars */
+  lastW = innerWidth; lastH = innerHeight; stage.classList.add('still'); draw(); clearTimeout(rz); rz = setTimeout(() => stage.classList.remove('still'), 80);
+}).observe(document.querySelector('.panel'));
+if (document.fonts) document.fonts.ready.then(() => { if (state.viz === 'line') draw(); });
+addEventListener('scroll', hideTip, {passive: true});
+addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+})();
+</script>
+</body>
+</html>
