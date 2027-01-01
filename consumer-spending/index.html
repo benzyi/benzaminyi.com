@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Consumer Spending</title>
-<meta name="claude:search" content="An interactive consumer spending dashboard. Explore made-up sample data as a treemap, line chart or heatmap, and click from spending categories to industries to brands. Compare by month, year or five years. Warm cream design with serif headings and coral-to-blue color steps. Also: data visualization prototype, drill-down dashboard, market map.">
-<meta name="description" content="An interactive dashboard for exploring consumer spending by category, industry and brand as a treemap, line chart or heatmap.">
-<!-- All figures are generated and all brand names are invented. See DATA below. -->
+<meta name="claude:search" content="An interactive consumer spending dashboard. Explore made-up sample data as a treemap, line chart or heatmap, and click from spending categories to industries to companies, with a % change or $ amount view on the line chart. Compare by month, year or five years. Warm cream design with serif headings and coral-to-blue color steps. Also: data visualization prototype, drill-down dashboard, market map.">
+<meta name="description" content="An interactive dashboard for exploring consumer spending by category, industry and company as a treemap, line chart or heatmap.">
+<!-- All figures are generated and all company names are invented. See DATA below. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
@@ -66,18 +66,23 @@ button.crumb:hover b{text-decoration:underline;text-underline-offset:4px}
 .panel>*{width:100%;max-width:1700px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;position:relative;z-index:5}
 .level{font:700 20px/36px var(--serif);letter-spacing:-.01em;margin:0 12px 0 0;white-space:nowrap}
-.back+.level{margin-left:8px}
+.back+.level{margin-left:4px}
 .pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 16px;border-radius:18px;background:var(--sidebar);transition:background .2s;white-space:nowrap}
 .pill:hover{background:var(--deep)}
 .pill strong{font-weight:500}
 .pill em{font-style:normal;color:var(--ink-2)}
-.back{gap:8px;padding:0 18px 0 14px;font-weight:500}
+.back{position:relative;width:36px;padding:0;justify-content:center}
+.back::after{content:'';position:absolute;inset:-4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .back svg{color:var(--gold)}
 .switch{gap:10px;padding:0 16px 0 14px;font-weight:500}
 .switch::before{content:'';width:30px;height:18px;border-radius:9px;background:radial-gradient(circle 7px at 9px 9px,var(--panel) 96%,transparent) var(--zero);transition:background-color .2s}
 .switch[aria-checked=true]::before{background:radial-gradient(circle 7px at 21px 9px,var(--panel) 96%,transparent) var(--gold)}
+.seg{display:flex;height:36px;padding:3px;border-radius:18px;background:var(--sidebar)}
+.seg button{padding:0 14px;border-radius:15px;color:var(--ink-2);font-weight:500;line-height:30px;white-space:nowrap;transition:background .2s}
+.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:600}
 .drop{position:relative}
-.menu{position:absolute;top:40px;left:0;width:184px;padding:6px;border-radius:16px;background:var(--sidebar);box-shadow:0 8px 32px rgba(22,20,18,.14);display:flex;flex-direction:column;gap:2px}
+.menu{position:absolute;top:40px;right:0;width:184px;padding:6px;border-radius:16px;background:var(--sidebar);box-shadow:0 8px 32px rgba(22,20,18,.14);display:flex;flex-direction:column;gap:2px}
 .menu[hidden]{display:none}
 .menu button{height:34px;padding:0 12px;border-radius:10px;color:var(--ink-2)}
 .menu button:hover,.menu button:focus-visible{background:var(--deep)}
@@ -119,7 +124,7 @@ button.crumb:hover b{text-decoration:underline;text-underline-offset:4px}
 .line .key[data-go]{cursor:pointer}
 .line .key[data-go]:hover text:first-of-type{text-decoration:underline;text-underline-offset:3px}
 .line path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:d .4s var(--ease),opacity .2s,stroke-width .2s}
-.line path.bench{stroke-width:2}
+.line path.bench{stroke-width:2;stroke-dasharray:4 6}
 .line .dim{opacity:.28}
 .line .dot{transition:transform .4s var(--ease),opacity .2s}
 .line .key{transition:transform .4s var(--ease),opacity .2s}
@@ -127,6 +132,7 @@ button.crumb:hover b{text-decoration:underline;text-underline-offset:4px}
 .chips{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px 14px}
 .chips button,.chips span{display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;line-height:20px}
 .chips i{width:8px;height:8px;border-radius:50%}
+.chips .dash,.tip .dash{width:14px;height:2px;border-radius:0;background:linear-gradient(90deg,currentColor 5px,transparent 5px 9px,currentColor 9px)}
 .chips em{font-style:normal;font-weight:400;color:var(--ink-2)}
 .chips button{text-decoration:underline;text-decoration-color:var(--deep);text-underline-offset:4px}
 
@@ -168,8 +174,8 @@ button.crumb:hover b{text-decoration:underline;text-underline-offset:4px}
 .tip dl div{display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;font-size:12px;line-height:16px}
 .tip dl div.on{background:var(--tip-raised)}
 .tip dt{font-weight:400;color:var(--tip-muted);display:flex;align-items:center;gap:9px}
-.tip dt i{width:8px;height:8px;border-radius:50%}
-.tip dd{font-weight:500}
+.tip dt i{width:8px;height:8px;margin:0 3px;border-radius:50%}.tip dt i.dash{margin:0}
+.tip dd{font-weight:500}.tip dd em{display:inline-block;min-width:54px;text-align:right;font-style:normal;font-weight:400;color:var(--tip-muted)}
 .tip svg{margin:8px 8px 0}
 .tip.month{width:auto;min-width:256px}.tip.month dl{gap:0}.tip.month dl div{gap:20px;white-space:nowrap;transition:opacity .15s,background-color .15s}
 .tip.lit dl div{opacity:.5}.tip.lit dl div.on{opacity:1}.tip.lit .on dt{color:var(--tip-ink)}.tip.lit .on dd{font-weight:600}
@@ -193,8 +199,9 @@ button.crumb:hover b{text-decoration:underline;text-underline-offset:4px}
   .crumb>span{font-size:26px;line-height:32px;margin-top:2px}.crumb i{margin-top:-2px}
   .panel{padding:16px;min-height:0}
   .bar{margin-bottom:16px}
-  .level{flex:1 0 100%;margin:0}.back+.level{flex-basis:calc(100% - 120px)}
-  .pill{padding:0 10px 0 13px}.back{padding:0 16px 0 12px}.switch{padding:0 13px 0 11px;gap:8px}
+  .level{flex:1 0 100%;margin:0}.back+.level{flex-basis:calc(100% - 56px);margin-left:4px}.tools{margin-left:0}.menu{right:auto;left:0}
+  .pill{padding:0 10px 0 13px}.back{padding:0}.switch{padding:0 13px 0 11px;gap:8px}
+  .seg button{padding:0 14px}.seg span,.seg~.drop em{display:none}
   .stage{flex:none}
   .tree .name b{line-height:17px;white-space:normal}.tree .name{padding-right:6px}.twist{margin-right:6px}.sub .name{padding-left:34px}
   .foot{height:auto;padding:14px 0 6px;flex-wrap:wrap}
@@ -246,7 +253,7 @@ button.crumb:hover b{text-decoration:underline;text-underline-offset:4px}
 'use strict';
 
 /* ── DATA ─────────────────────────────────────────────────────────────────
-   Everything here is made up. Each brand gets a repeatable random monthly
+   Everything here is made up. Each company gets a repeatable random monthly
    series; industries and categories are the sum of what is inside them.
    Values are in $ billions for the latest month.                          */
 const TREE = {
@@ -262,7 +269,7 @@ const TREE = {
   'Education & communication': {'Phone plans':410,'Tuition':290,'Childcare':260,'Internet service':210,'Books & supplies':150},
   'Financial services': {'Banking':380,'Insurance':240,'Asset management':170,'Payments':130,'Lending':90}
 };
-/* Brands that split an industry's own series */
+/* Companies that split an industry's own series */
 const SPLIT = {
   'Housing': {'Harborstead':230,'Keywell Homes':180,'Maple & Main':140,'Northgate Living':100,'Plinth Rentals':70},
   'Groceries': {'Farrow Market':170,'Daily Crate':130,'Millstone Foods':105,'Pantry Lane':80,'Greenbasket':55},
@@ -284,6 +291,10 @@ const SPLIT = {
 /* Fixed random seeds, so these series don't change if the label does */
 const SEED = {'Phone plans':'Manufacturing','Tuition':'Construction','Childcare':'Energy','Internet service':'Logistics','Books & supplies':'Materials'};
 
+/* Chart titles for the companies inside each industry; the rest are "<industry> companies" */
+const TITLES = {'Experiences':'Experience companies','Dining out':'Restaurant companies','Groceries':'Grocery companies','Utilities':'Utility companies','Phone plans':'Phone companies','Tuition':'Colleges & universities','Payments':'Payment companies','Financial services':'Financial industries'};
+const titleOf = n => n === ROOT ? 'Spending categories' : TITLES[n.name] || `${n.name} ${n.up === ROOT ? 'industries' : 'companies'}`;
+
 const PRE = 13, LAST = 120;               /* 121 months; the last is Nov 2026 */
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const rng = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -296,18 +307,23 @@ function series(name, v) {
 }
 const sum = kids => kids[0].s.map((_, i) => kids.reduce((t, k) => t + k.s[i], 0));
 const byValue = (a, b) => b.v - a.v;
+/* Add an "Others" for the smaller companies, then scale everything so the industry's own total doesn't move */
+function withOthers(n, kids) {
+  const o = {name: 'Others', others: true, s: series(n.name + ' others', kids.reduce((t, k) => t + k.v, 0) * (.12 + rng(hash(n.name))()*.1))}, all = [...kids, o], tot = sum(all);
+  for (const k of all) { k.s = k.s.map((v, t) => v / tot[t] * n.s[t]); k.v = k.s[LAST]; }
+  return all;
+}
 function build(name, x) {
   if (typeof x === 'number') {
     const n = {name, s: series(SEED[name] || name, x), v: x};
     if (SPLIT[name]) {
-      const kids = Object.entries(SPLIT[name]).map(([k, v]) => ({name: k, s: series(k, v)})), tot = sum(kids);
-      for (const k of kids) { k.s = k.s.map((v, t) => v / tot[t] * n.s[t]); k.v = k.s[LAST]; }
-      n.kids = kids;
+      n.kids = withOthers(n, Object.entries(SPLIT[name]).map(([k, v]) => ({name: k, s: series(k, v), v})));
     }
     return n;
   }
   const kids = Object.entries(x).map(([k, v]) => build(k, v)).sort(byValue), s = sum(kids);
-  return {name, s, v: s[LAST], kids};
+  const n = {name, s, v: s[LAST], kids}; if (!kids[0].kids) n.kids = withOthers(n, kids);
+  return n;
 }
 const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-');
 const ROOT = build('Spending categories', TREE);
@@ -327,12 +343,12 @@ const month = t => { const m = 2026*12 + 10 - (LAST - t); return MONTHS[m % 12] 
 const tone = (v, p) => { const a = Math.abs(v), [x, y, z] = STEPS[p]; return a < x ? 'flat' : (v > 0 ? 'up-' : 'down-') + (a < y ? 1 : a < z ? 2 : 3); };
 const sign = v => { const t = pct(v)[0]; return t === '+' ? 'up' : t === '−' ? 'down' : 'none'; };
 const esc = s => s.replace(/&/g, '&amp;');
-const SERIES = ['#1F86C4','#F0831A','#0A8F52','#D6A21C','#6A5BB0','#E0604C','#23A79B','#A24C8C'], BENCH = '#8C847A';
+const SERIES = ['#1F86C4','#F0831A','#0A8F52','#D6A21C','#6A5BB0','#E0604C','#23A79B','#A24C8C'], OTHERS = '#A39B8F', BENCH = '#5A524A';
 
 /* ── STATE + NAVIGATION ───────────────────────────────────────────────── */
 const $ = id => document.getElementById(id);
 const crumbs = $('crumbs'), bar = $('bar'), stage = $('stage'), foot = $('foot'), tip = $('tip');
-const state = {node: ROOT, viz: 'treemap', p: 'YoY', range: '24 months', bench: true, sort: 'Total spend'};
+const state = {node: ROOT, viz: 'treemap', p: 'YoY', unit: 'pct', range: '24 months', bench: true, sort: 'Total spend'};
 /* Each view has a plain #name, such as #heatmap-discretionary-luxury-goods, so it can be linked to */
 const VIEWS = new Map();
 const nameOf = (viz, n) => [viz, ...trail(n).slice(1).map(x => x.slug)].join('-');
@@ -340,19 +356,14 @@ const nameOf = (viz, n) => [viz, ...trail(n).slice(1).map(x => x.slug)].join('-'
 const read = () => VIEWS.get(location.hash.slice(1)) || {viz: 'treemap', node: ROOT};
 const same = (a, b) => a.node === b.node && a.viz === b.viz;
 const here = () => ({node: state.node, viz: state.viz});
-const stack = [];
 function go(next) {
   const from = here(), to = {...from, ...next}; if (same(from, to)) return;
-  stack.push(from); Object.assign(state, to); render(from);
+  Object.assign(state, to); render(from);
   try { location.hash = nameOf(state.viz, state.node); } catch (e) {}
 }
-function back() {
-  const from = here(); Object.assign(state, stack.pop() || {node: state.node.up || ROOT}); render(from);
-  try { location.replace('#' + nameOf(state.viz, state.node)); } catch (e) {}
-}
+const back = () => go({node: state.node.up});     /* up one level, on whichever chart is showing */
 addEventListener('hashchange', () => {           /* the browser's own back and forward buttons */
   const from = here(), to = read(); if (same(from, to)) return;
-  if (stack.length && same(stack[stack.length - 1], to)) stack.pop(); else stack.push(from);
   Object.assign(state, to); render(from);
 });
 
@@ -367,13 +378,13 @@ function showTip(key, html, x, y, cls = '') {
 }
 function hideTip() { tipKey = null; tip.classList.remove('on'); }
 const compare = (n, t) => '<dl>' + ['YoY','MoM','5Y'].map(p => `<div class="${p === state.p ? 'on' : ''}"><dt>${PNAME[p]}</dt><dd>${pct(change(n, p, t))}</dd></div>`).join('') + '</dl>';
-const where = n => trail(n.up).slice(1).map(x => esc(x.name)).join(' / ') || 'Spending category';
+const where = n => n.others ? 'All smaller companies' : trail(n.up).slice(1).map(x => esc(x.name)).join(' / ') || 'Spending category';
 function tileTip(n) {
   const d = n.s.slice(-12), lo = Math.min(...d), hi = Math.max(...d);
   const pts = d.map((v, i) => `${3 + i*19} ${(37 - (v-lo)/(hi-lo)*34).toFixed(1)}`), [ex, ey] = pts[11].split(' ');
   return `<h2>${esc(n.name)}</h2><p class="meta">${where(n)}</p><p class="val">${usd(n.v)}</p><p class="sub">${Math.round(n.v/n.up.v*100)}% of ${n.up === ROOT ? 'total spending' : esc(n.up.name)}</p>${compare(n, LAST)}<p class="meta" style="margin-top:12px">Last 12 months</p><svg width="216" height="40" fill="none"><path d="M${pts.join('L')}" stroke="#C9BFAE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${ex}" cy="${ey}" r="3.5" fill="#E0B45C"/></svg>`;
 }
-const cellTip = (n, t) => `<h2>${esc(n.name)}</h2><p class="meta">${month(t)}${n.up === ROOT ? '' : ' / ' + esc(n.up.name)}</p><p class="val">${usd(n.s[t])}</p>${compare(n, t)}`;
+const cellTip = (n, t) => `<h2>${esc(n.name)}</h2><p class="meta">${month(t)}${n.up === ROOT ? '' : ' / ' + (n.others ? 'All smaller companies' : esc(n.up.name))}</p><p class="val">${usd(n.s[t])}</p>${compare(n, t)}`;
 
 /* ── CHROME ───────────────────────────────────────────────────────────── */
 const ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3.5M7.5 4L3.5 8L7.5 12"/></svg>';
@@ -408,18 +419,23 @@ function drawCrumbs() {
 }
 function drawBar() {
   bar.innerHTML = '';
-  if (state.node !== ROOT) { const b = el('button', 'pill back', ARROW + 'Back'); b.onclick = back; bar.append(b); }
-  bar.append(el('h2', 'level', ['Spending categories','Industries','Brands'][trail(state.node).length - 1]));
+  if (state.node !== ROOT) { const b = el('button', 'pill back', ARROW); b.setAttribute('aria-label', 'Back to ' + titleOf(state.node.up)); b.title = 'Back'; b.onclick = back; bar.append(b); }
+  bar.append(el('h2', 'level', esc(titleOf(state.node))));
+  const tools = el('div', 'tools');
   if (state.viz === 'line') {
-    bar.append(drop('range', 'Range', ['12 months','24 months','5 years']));
+    const u = el('div', 'seg'); u.setAttribute('role', 'group'); u.setAttribute('aria-label', 'Show as');
+    for (const [k, a, b] of [['pct','%','change'],['usd','$','amount']]) { const i = el('button', '', `${a}<span> ${b}</span>`); i.setAttribute('aria-label', a + ' ' + b); i.setAttribute('aria-pressed', state.unit === k); i.onclick = () => { state.unit = k; for (const x of u.children) x.setAttribute('aria-pressed', x === i); draw(); }; u.append(i); }
+    tools.append(u, drop('range', 'Range', ['12 months','24 months','5 years']));
     const t = el('button', 'pill switch', 'Show benchmark'); t.setAttribute('role', 'switch'); t.setAttribute('aria-checked', state.bench);
-    t.onclick = () => { state.bench = !state.bench; t.setAttribute('aria-checked', state.bench); draw(); }; bar.append(t);
+    t.onclick = () => { state.bench = !state.bench; t.setAttribute('aria-checked', state.bench); draw(); }; tools.append(t);
   }
-  if (state.viz === 'heatmap') bar.append(drop('sort', 'Sort by', ['Total spend','Biggest rise','Biggest drop','A–Z']));
+  if (state.viz === 'heatmap') tools.append(drop('sort', 'Sort by', ['Total spend','Biggest rise','Biggest drop','A–Z']));
+  if (tools.firstChild) bar.append(tools);
 }
 function drawFoot() {
   foot.className = 'foot';
-  if (state.viz === 'line') { foot.classList.add('note'); foot.innerHTML = `<i>Change in total spend ${VS[state.p]}, by ${state.range === '5 years' ? 'quarter' : 'month'}.${state.bench ? ` The gray line is ${state.node === ROOT ? 'all categories' : esc(state.node.name) + ' overall'}.` : ''}</i>`; return; }
+  if (state.viz === 'line') { foot.classList.add('note'); const n = state.node, by = state.range === '5 years' ? 'quarter' : 'month', $$ = state.unit === 'usd';
+    foot.innerHTML = `<i>${$$ ? 'Total spend' : 'Change in total spend ' + VS[state.p]}, by ${by}.${state.bench ? ` The dashed line is ${$$ ? 'the ' + benchName(n).toLowerCase() : n === ROOT ? 'all categories' : esc(n.name) + ' overall'}.` : ''}</i>`; return; }
   const [a, b, c] = STEPS[state.p];
   const S = [['down-3',`<−${c}%`,1],['down-2',`−${b} to −${c}%`],['down-1',`−${a} to −${b}%`],['flat',`within ${a}%`,1,`±${a}%`],['up-1',`+${a} to +${b}%`],['up-2',`+${b} to +${c}%`],['up-3',`>+${c}%`,1]];
   foot.innerHTML = '<div class="scale" role="group" aria-label="Color scale: percent change">' + S.map(([k, l, show, s]) => { l = l.replace('<', '&lt;'); return `<span class="${k}${show ? ' show' : ''}" tabindex="0"><span class="l">${l}</span><span class="s">${s || l}</span></span>`; }).join('') + '</div>';
@@ -491,13 +507,19 @@ const seq = (span, by) => { const o = []; for (let t = LAST; t > LAST - span; t 
 const RANGE = {'12 months': [seq(12, 1), 1], '24 months': [seq(24, 1), 3], '5 years': [seq(61, 3), 2]};
 const morph = window.CSS && CSS.supports && CSS.supports('d', 'path("M0 0")');
 let L = null;
+/* The benchmark: the level's own total for % change; the average line for $ amounts, since the total would flatten everything else */
+const named = n => n.kids.filter(k => !k.others);
+const benchName = n => state.unit === 'usd' ? 'Average ' + (n === ROOT ? 'category' : n.up === ROOT ? 'industry' : 'company') : n === ROOT ? 'All categories' : n.name;
+const reading = (s, t) => state.unit === 'pct' ? change(s.n, state.p, t) : s.bench ? named(s.n).reduce((a, k) => a + k.s[t], 0)/named(s.n).length : s.n.s[t];
+const show = v => state.unit === 'pct' ? pct(v) : usd(v);
+const swatch = s => s.bench ? '<i class="dash"></i>' : `<i style="background:${s.c}"></i>`;
 function line() {
   const n = state.node, p = state.p, [ts, every] = RANGE[state.range], K = ts.length, narrow = innerWidth <= 700;
   const [W, H] = size(narrow ? 400 : 460), chipH = narrow ? 26 * Math.ceil((n.kids.length + 1) / 2) + 8 : 0;
   const x0 = 52, x1 = W - (narrow ? 14 : 240), top = 8, bot = H - 30 - chipH, dx = (x1 - x0)/(K - 1), pad = Math.min(dx/2, 18.8);
-  const all = n.kids.map((k, i) => ({n: k, c: SERIES[i]})).concat({n, c: BENCH, bench: true}); for (const s of all) s.d = ts.map(t => change(s.n, p, t));
-  const vals = all.flatMap(s => s.d).concat(0); let lo = Math.min(...vals), hi = Math.max(...vals);
-  const st = [.5,1,2,5,10,20,25,50,100].find(s => (hi - lo)/s <= 7); lo = Math.floor(lo/st)*st; hi = Math.ceil(hi/st)*st;
+  const all = n.kids.map((k, i) => ({n: k, c: k.others ? OTHERS : SERIES[i]})).concat({n, c: BENCH, bench: true}); for (const s of all) s.d = ts.map(t => reading(s, t));
+  const money = state.unit === 'usd', vals = all.flatMap(s => s.d).concat(0); let lo = Math.min(...vals), hi = Math.max(...vals);
+  const st = [.5,1,2,5,10,20,25,50,100,200,500,1000].find(s => !(money && s === 25) && (hi - lo)/s <= 7); lo = Math.floor(lo/st)*st; hi = Math.ceil(hi/st)*st;
   const Y = v => top + (hi - v)/(hi - lo)*(bot - top), X = i => x0 + i*dx;
   const key = 'line' + n.name + state.range + narrow;
   if (stage.dataset.key !== key) {
@@ -506,9 +528,9 @@ function line() {
     L = {s, ax: svg('g', {}, s), col: svg('rect', {rx: 6, fill: '#E0D8C6', opacity: 0, y: top}, s), over: svg('g', {}, s), lines: new Map(), ends: new Map(), keys: new Map(), i: null};
     for (const q of [all[all.length - 1], ...all.slice(0, -1)]) {
       L.lines.set(q.n, svg('path', {stroke: q.c, class: q.bench ? 'bench' : ''}, L.over));
-      L.ends.set(q.n, svg('circle', {r: 5, fill: q.c, class: 'dot'}, L.over));
+      L.ends.set(q.n, svg('circle', {r: q.bench ? 0 : 5, fill: q.c, class: 'dot'}, L.over));
       if (!narrow) {
-        const g = svg('g', {class: 'key'}, L.over); svg('circle', {cx: 4, cy: 0, r: 4, fill: q.c}, g); const a = svg('text', {x: 15, y: 4}, g); a.textContent = q.bench && n === ROOT ? 'All categories' : q.n.name; svg('text', {y: 4}, g); L.keys.set(q.n, g);
+        const g = svg('g', {class: 'key'}, L.over); if (q.bench) svg('path', {d: 'M-6 0H8', class: 'bench', stroke: q.c}, g); else svg('circle', {cx: 4, cy: 0, r: 4, fill: q.c}, g); svg('text', {x: 15, y: 4}, g).textContent = q.n.name; svg('text', {y: 4}, g); L.keys.set(q.n, g);
         if (!q.bench && q.n.kids) { g.dataset.go = ''; g.setAttribute('role', 'button'); g.setAttribute('tabindex', 0); g.setAttribute('aria-label', 'Open ' + q.n.name); g.onclick = e => { e.stopPropagation(); go({node: q.n}); }; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go({node: q.n}); } }; }
       }
     }
@@ -519,14 +541,14 @@ function line() {
     }
   }
   L.m = {all, ts, K, X, Y, x0, x1, dx, pad, top, bot};
-  L.s.setAttribute('aria-label', `Line chart: change in total spend ${VS[p]} for ${n.kids.map(k => k.name).join(', ')}, last ${state.range}. Use the left and right arrow keys to read values.`);
+  L.s.setAttribute('aria-label', `Line chart: ${money ? 'total spend' : 'change in total spend ' + VS[p]} for ${n.kids.map(k => k.name).join(', ')}, last ${state.range}. Use the left and right arrow keys to read values.`);
   /* axes */
-  L.ax.innerHTML = ''; let j = 0;
-  for (let v = lo; v <= hi + 1e-6; v += st, j++) {
-    const z = Math.abs(v) < 1e-6; if (j % 2) svg('rect', {x: x0 - pad, y: Y(v), width: x1 - x0 + pad*2, height: Y(v - st) - Y(v), rx: 6, fill: '#F4EFE4'}, L.ax);
-    svg('text', {x: x0 - pad - 10, y: Y(v) + 4, 'text-anchor': 'end'}, L.ax).textContent = (z ? '0' : (v > 0 ? '+' : '−') + (st < 1 ? Math.abs(v).toFixed(1) : Math.round(Math.abs(v)))) + '%';
+  L.ax.innerHTML = '';
+  for (let v = lo; v <= hi + 1e-6; v += st) {
+    const z = Math.abs(v) < 1e-6; if (!z) svg('rect', {x: x0 - pad, y: Math.round(Y(v)), width: x1 - x0 + pad*2, height: 1, fill: '#E8E1D2'}, L.ax);
+    svg('text', {x: x0 - pad - 10, y: Y(v) + 4, 'text-anchor': 'end'}, L.ax).textContent = money ? (z ? '$0' : hi >= 1000 ? '$' + (v/1000).toFixed(1) + 'T' : '$' + v + 'B') : (z ? '0' : (v > 0 ? '+' : '−') + (st < 1 ? Math.abs(v).toFixed(1) : Math.round(Math.abs(v)))) + '%';
   }
-  svg('rect', {x: x0 - pad, y: Y(0), width: x1 - x0 + pad*2, height: 1, fill: BENCH}, L.ax);
+  svg('rect', {x: x0 - pad, y: Math.round(Y(0)), width: x1 - x0 + pad*2, height: 1, fill: '#8C847A'}, L.ax);
   let ev = every; while (ev*dx < 48) ev += every;
   ts.forEach((t, i) => { if ((K - 1 - i) % ev === 0) svg('text', {x: X(i), y: bot + 24, 'text-anchor': narrow && i === K - 1 ? 'end' : 'middle'}, L.ax).textContent = month(t); });
   /* marks */
@@ -537,18 +559,18 @@ function line() {
     const on = !s.bench || state.bench, d = s.d.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(''), P = L.lines.get(s.n), E = L.ends.get(s.n), G = L.keys.get(s.n);
     P.setAttribute('d', d); if (morph) P.style.d = `path("${d}")`; E.style.transform = `translate(${x1}px,${Y(s.d[K-1])}px)`;
     P.style.display = E.style.display = on ? '' : 'none';
-    if (G) { G.style.display = on ? '' : 'none'; if (on) { G.style.transform = `translate(${x1 + 24}px,${lab.find(l => l.s === s).y}px)`; const [a, b] = G.querySelectorAll('text'); b.textContent = pct(s.d[K-1]); b.setAttribute('x', 22 + a.getComputedTextLength()); } }
+    if (G) { G.style.display = on ? '' : 'none'; if (on) { G.style.transform = `translate(${x1 + 24}px,${lab.find(l => l.s === s).y}px)`; const [a, b] = G.querySelectorAll('text'); if (s.bench) a.textContent = benchName(n); b.textContent = show(s.d[K-1]); b.setAttribute('x', 22 + a.getComputedTextLength()); } }
   }
   if (L.chips) {
     L.chips.innerHTML = '';
-    for (const s of shown) { const b = el(s.n.kids && !s.bench ? 'button' : 'span', '', `<i style="background:${s.c}"></i>${s.bench && n === ROOT ? 'All categories' : esc(s.n.name)} <em>${pct(s.d[K-1])}</em>`); if (s.n.kids && !s.bench) b.onclick = () => go({node: s.n}); L.chips.append(b); }
+    for (const s of shown) { const b = el(s.n.kids && !s.bench ? 'button' : 'span', '', `${swatch(s)}${esc(s.bench ? benchName(n) : s.n.name)} <em>${show(s.d[K-1])}</em>`); if (s.n.kids && !s.bench) b.onclick = () => go({node: s.n}); L.chips.append(b); }
   }
   L.col.setAttribute('height', bot - top); clear();
 }
 function point(i, cx, cy) {
   const m = L.m, shown = m.all.filter(s => !s.bench || state.bench), a = Math.max(m.x0 - m.pad, m.X(i) - m.dx/2), b = Math.min(m.x1 + m.pad, m.X(i) + m.dx/2); L.i = i;
   L.col.setAttribute('x', a); L.col.setAttribute('width', b - a); L.col.setAttribute('opacity', .6);
-  showTip('m' + i + state.p + state.range + state.bench, () => `<h2>${month(m.ts[i])}</h2><p class="meta">Change ${VS[state.p]}</p><dl>${shown.map(s => `<div><dt><i style="background:${s.c}"></i>${s.bench ? (s.n === ROOT ? 'All categories' : esc(s.n.name) + ' overall') : esc(s.n.name)}</dt><dd>${pct(s.d[i])}</dd></div>`).join('')}</dl>`, cx, cy, 'month');
+  showTip('m' + i + state.p + state.range + state.bench + state.unit, () => `<h2>${month(m.ts[i])}</h2><p class="meta">${state.unit === 'usd' ? 'Total spend and change' : 'Change'} ${VS[state.p]}</p><dl>${shown.map(s => `<div><dt>${swatch(s)}${s.bench ? esc(benchName(s.n)) + (state.unit === 'pct' && s.n !== ROOT ? ' overall' : '') : esc(s.n.name)}</dt><dd>${show(s.d[i])}${state.unit === 'usd' ? `<em>${s.bench ? '' : pct(change(s.n, state.p, m.ts[i]))}</em>` : ''}</dd></div>`).join('')}</dl>`, cx, cy, 'month');
   tip.classList.toggle('lit', !!L.near); [...tip.querySelectorAll('dl div')].forEach((d, k) => d.classList.toggle('on', shown[k] === L.near));
 }
 function focusLine(s) { L.near = s; for (const map of [L.lines, L.ends, L.keys]) for (const [n, e] of map) e.classList.toggle('dim', !!s && n !== s.n); L.s.classList.toggle('hot', !!(s && s.n.kids && !s.bench)); }
@@ -567,7 +589,7 @@ const open = new Set();                          /* expanded categories on the o
 const TWIST = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4L10 8L6 12"/></svg>';
 function heatmap() {
   const n = state.node, tree = n === ROOT, N = 12, first = LAST - N + 1, sm = small(), key = 'heat' + n.name;
-  const sorted = kids => [...kids].sort({'Total spend': byValue, 'Biggest rise': (a, b) => change(b, state.p) - change(a, state.p), 'Biggest drop': (a, b) => change(a, state.p) - change(b, state.p), 'A–Z': (a, b) => a.name.localeCompare(b.name)}[state.sort]);
+  const order = {'Total spend': byValue, 'Biggest rise': (a, b) => change(b, state.p) - change(a, state.p), 'Biggest drop': (a, b) => change(a, state.p) - change(b, state.p), 'A–Z': (a, b) => a.name.localeCompare(b.name)}[state.sort], sorted = kids => [...kids].sort((a, b) => !!a.others - !!b.others || order(a, b));   /* Others stays last */
   const shown = sorted(n.kids).flatMap(k => tree && open.has(k) ? [k, ...sorted(k.kids)] : [k]), count = shown.length;
   if (stage.dataset.key !== key) {
     stage.className = 'stage heat' + (tree ? ' tree' : ''); stage.dataset.key = key;
